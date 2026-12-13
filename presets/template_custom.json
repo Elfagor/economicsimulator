@@ -1,0 +1,459 @@
+{
+  "name": "custom_10ag_3g_2s",
+  "seed": 42,
+  "num_days": 20,
+  "hours_per_day": 24,
+  "production_schedule": "start_of_day",
+  "consumption_mode": "continuous_and_eod",
+  "resell_goods_by_anyone": true,
+  "services_producer_only": true,
+  "services_expire_eod": true,
+  "apply_good_durability_eod": true,
+  "allow_fractional_quantities": false,
+  "max_trades_per_agent_per_hour": 8,
+  "enable_service_eod_discount": true,
+  "service_eod_discount_power": 1.5,
+  "service_eod_floor_ratio": 0.08,
+  "enable_bid_escalation": true,
+  "bid_escalation_essentials_only": false,
+  "enable_bid_relaxation": true,
+  "enable_ask_price_adaptation": true,
+  "price_relaxation_rate": 0.15,
+  "max_bid_multiplier": 500.0,
+  "enable_deprivation_death": true,
+  "urgency_mode": "hyperbolic",
+  "base_bid_increment_x0": 0.05,
+  "urgency_alpha": 1.2,
+  "urgency_epsilon": 0.5,
+  "urgency_normalize_by_z": true,
+  "enable_scarcity_predation": true,
+  "hoarder_withhold_in_peace": true,
+  "enable_hoarding_purchases": true,
+  "enable_intermediary_arbitrage": true,
+  "predation_markup_factor": 1.5,
+  "crisis_remaining_ratio": 0.35,
+  "enable_altruism": false,
+  "altruism_gift_fraction": 0.25,
+  "enable_wealth_redistribution": false,
+  "redistribution_rate": 0.15,
+  "redistribution_interval_days": 1,
+  "enable_commodity_money": true,
+  "commodity_money_sensitivity": 0.85,
+  "commodity_money_ema_alpha": 0.25,
+  "central_market": false,
+  "network_topology": "watts_strogatz",
+  "network_param_k": 4,
+  "network_param_p": 0.25,
+  "neighbors_contacted_per_hour": 3,
+  "enable_referrals": true,
+  "referral_max_links_per_query": 2,
+  "enable_reputation": true,
+  "gouging_threshold_ratio": 1.8,
+  "reputation_penalty": 0.35,
+  "reputation_recovery_per_day": 0.03,
+  "boycott_trust_threshold": 0.35,
+  "enable_reconversion": true,
+  "reconversion_price_trigger": 2.2,
+  "reconversion_base_hours": 48,
+  "reconversion_allow_services": true,
+  "reconversion_on_dying_producer": true,
+  "enable_learning": true,
+  "learning_mode": "evolutionary",
+  "learning_interval_days": 3,
+  "learning_imitation_prob": 0.35,
+  "learning_mutation_std": 0.12,
+  "items": [
+    {
+      "item_id": 0,
+      "name": "Bene_1",
+      "item_type": "good",
+      "shelf_life_days": 5.0,
+      "durability": 1.0,
+      "base_value": 1.0,
+      "essential": true,
+      "reconversion_difficulty": 1.0
+    },
+    {
+      "item_id": 1,
+      "name": "Bene_2",
+      "item_type": "good",
+      "shelf_life_days": 5.0,
+      "durability": 1.0,
+      "base_value": 1.0,
+      "essential": true,
+      "reconversion_difficulty": 1.0
+    },
+    {
+      "item_id": 2,
+      "name": "Bene_3",
+      "item_type": "good",
+      "shelf_life_days": 5.0,
+      "durability": 1.0,
+      "base_value": 1.0,
+      "essential": true,
+      "reconversion_difficulty": 1.0
+    },
+    {
+      "item_id": 3,
+      "name": "Servizio_1",
+      "item_type": "service",
+      "shelf_life_days": null,
+      "durability": 0.0,
+      "base_value": 1.0,
+      "essential": true,
+      "reconversion_difficulty": 1.0
+    },
+    {
+      "item_id": 4,
+      "name": "Servizio_2",
+      "item_type": "service",
+      "shelf_life_days": null,
+      "durability": 0.0,
+      "base_value": 1.0,
+      "essential": true,
+      "reconversion_difficulty": 1.0
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": 0,
+      "name": "Agente_1_prod",
+      "produced_item": 0,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 1,
+      "name": "Agente_2_prod",
+      "produced_item": 1,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 2,
+      "name": "Agente_3_prod",
+      "produced_item": 2,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 3,
+      "name": "Agente_4_prod",
+      "produced_item": 3,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 4,
+      "name": "Agente_5_prod",
+      "produced_item": 4,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 5,
+      "name": "Agente_6_prod",
+      "produced_item": 0,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 6,
+      "name": "Agente_7_prod",
+      "produced_item": 1,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 7,
+      "name": "Agente_8_prod",
+      "produced_item": 2,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 8,
+      "name": "Agente_9_prod",
+      "produced_item": 3,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    },
+    {
+      "agent_id": 9,
+      "name": "Agente_10_prod",
+      "produced_item": 4,
+      "production_qty": 8.0,
+      "production_interval_hours": 24,
+      "production_hour": 0,
+      "strategy": "producer",
+      "initial_inventory": {},
+      "consumption_qty": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+      },
+      "consumption_period_hours": {
+        "0": 24,
+        "1": 24,
+        "2": 24,
+        "3": 24,
+        "4": 24
+      },
+      "max_deprivation_hours": {
+        "0": 72.0,
+        "1": 72.0,
+        "2": 72.0,
+        "3": 72.0,
+        "4": 72.0
+      },
+      "hoarding_target_days": 0.0,
+      "markup_aggression": 0.0,
+      "reconversion_sensitivity": 1.0
+    }
+  ]
+}

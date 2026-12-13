@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1380" viewBox="0 0 3000 1380">
+<rect x="0" y="0" width="3000" height="1380" fill="rgb(252,253,255)"/>
+<text x="1500.0" y="32.0" fill="rgb(15,25,40)" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Figure 4. Macro-Scale Robustness Across N=100, N=500, and N=1000 Agents (Study 4)</text>
+<rect x="980.0" y="102.0" width="34.0" height="28.0" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<text x="1026.0" y="116.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" text-anchor="start" dominant-baseline="central">N=100 (20 seeds)</text>
+<rect x="1350.0" y="102.0" width="34.0" height="28.0" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<text x="1396.0" y="116.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" text-anchor="start" dominant-baseline="central">N=500 (5 seeds)</text>
+<rect x="1720.0" y="102.0" width="34.0" height="28.0" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<text x="1766.0" y="116.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" text-anchor="start" dominant-baseline="central">N=1000 (10 seeds)</text>
+<text x="810.0" y="165.0" fill="rgb(25,40,65)" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">A. Survival Rate % (Mean ± 1 SD)</text>
+<rect x="150.0" y="215.0" width="1310.0" height="995.0" fill="rgb(255,255,255)" stroke="rgb(165,175,190)" stroke-width="3"/>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="150.0,1210.0 1460.0,1210.0"/>
+<text x="135.0" y="1210.0" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">0%</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="150.0,961.2 1460.0,961.2"/>
+<text x="135.0" y="961.2" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">25%</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="150.0,712.5 1460.0,712.5"/>
+<text x="135.0" y="712.5" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">50%</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="150.0,463.8 1460.0,463.8"/>
+<text x="135.0" y="463.8" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">75%</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="150.0,215.0 1460.0,215.0"/>
+<text x="135.0" y="215.0" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">100%</text>
+<text x="281.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Laissez-Faire</text>
+<rect x="178.8" y="564.2" width="62.1" height="645.8" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="209.9,501.2 209.9,627.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="202.9,501.2 216.9,501.2"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="202.9,627.3 216.9,627.3"/>
+<text x="209.9" y="473.2" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">65</text>
+<rect x="246.9" y="856.6" width="62.1" height="353.4" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="278.0,719.7 278.0,993.5"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="271.0,719.7 285.0,719.7"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="271.0,993.5 285.0,993.5"/>
+<text x="278.0" y="691.7" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">36</text>
+<rect x="315.1" y="702.7" width="62.1" height="507.3" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="346.1,500.0 346.1,905.5"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="339.1,500.0 353.1,500.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="339.1,905.5 353.1,905.5"/>
+<text x="346.1" y="472.0" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">51</text>
+<text x="543.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Altruism</text>
+<rect x="440.8" y="288.1" width="62.1" height="921.9" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="471.9,262.3 471.9,314.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="464.9,262.3 478.9,262.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="464.9,314.0 478.9,314.0"/>
+<text x="471.9" y="234.3" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">93</text>
+<rect x="508.9" y="244.1" width="62.1" height="965.9" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="540.0,240.4 540.0,247.7"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="533.0,240.4 547.0,240.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="533.0,247.7 547.0,247.7"/>
+<text x="540.0" y="212.4" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">97</text>
+<rect x="577.1" y="244.9" width="62.1" height="965.1" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="608.1,234.4 608.1,255.5"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="601.1,234.4 615.1,234.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="601.1,255.5 615.1,255.5"/>
+<text x="608.1" y="206.4" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">97</text>
+<text x="805.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Redistribution</text>
+<rect x="702.8" y="390.1" width="62.1" height="819.9" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="733.9,369.3 733.9,410.9"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="726.9,369.3 740.9,369.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="726.9,410.9 740.9,410.9"/>
+<text x="733.9" y="341.3" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">82</text>
+<rect x="770.9" y="403.3" width="62.1" height="806.7" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="802.0,390.2 802.0,416.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="795.0,390.2 809.0,390.2"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="795.0,416.3 809.0,416.3"/>
+<text x="802.0" y="362.2" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">81</text>
+<rect x="839.1" y="413.0" width="62.1" height="797.0" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="870.1,394.4 870.1,431.6"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="863.1,394.4 877.1,394.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="863.1,431.6 877.1,431.6"/>
+<text x="870.1" y="366.4" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">80</text>
+<text x="1067.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Rebellion</text>
+<rect x="964.8" y="358.8" width="62.1" height="851.2" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="995.9,321.6 995.9,395.9"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="988.9,321.6 1002.9,321.6"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="988.9,395.9 1002.9,395.9"/>
+<text x="995.9" y="293.6" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">86</text>
+<rect x="1032.9" y="342.4" width="62.1" height="867.6" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1064.0,337.1 1064.0,347.6"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1057.0,337.1 1071.0,337.1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1057.0,347.6 1071.0,347.6"/>
+<text x="1064.0" y="309.1" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">87</text>
+<rect x="1101.1" y="340.2" width="62.1" height="869.8" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1132.1,320.4 1132.1,360.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1125.1,320.4 1139.1,320.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1125.1,360.0 1139.1,360.0"/>
+<text x="1132.1" y="292.4" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">87</text>
+<text x="1329.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Redist+Reb</text>
+<rect x="1226.8" y="346.3" width="62.1" height="863.7" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1257.9,308.3 1257.9,384.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1250.9,308.3 1264.9,308.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1250.9,384.3 1264.9,384.3"/>
+<text x="1257.9" y="280.3" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">87</text>
+<rect x="1294.9" y="332.8" width="62.1" height="877.2" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1326.0,324.9 1326.0,340.7"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1319.0,324.9 1333.0,324.9"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1319.0,340.7 1333.0,340.7"/>
+<text x="1326.0" y="296.9" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">88</text>
+<rect x="1363.1" y="339.1" width="62.1" height="870.9" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1394.1,324.1 1394.1,354.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1387.1,324.1 1401.1,324.1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1387.1,354.0 1401.1,354.0"/>
+<text x="1394.1" y="296.1" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">88</text>
+<text x="2260.0" y="165.0" fill="rgb(25,40,65)" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">B. Final Wealth Inequality (Gini ± 1 SD)</text>
+<rect x="1600.0" y="215.0" width="1310.0" height="995.0" fill="rgb(255,255,255)" stroke="rgb(165,175,190)" stroke-width="3"/>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1600.0,1210.0 2910.0,1210.0"/>
+<text x="1585.0" y="1210.0" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">0.00</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1600.0,961.2 2910.0,961.2"/>
+<text x="1585.0" y="961.2" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">0.25</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1600.0,712.5 2910.0,712.5"/>
+<text x="1585.0" y="712.5" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">0.50</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1600.0,463.8 2910.0,463.8"/>
+<text x="1585.0" y="463.8" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">0.75</text>
+<polyline fill="none" stroke="rgb(232,237,245)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1600.0,215.0 2910.0,215.0"/>
+<text x="1585.0" y="215.0" fill="rgb(55,65,80)" font-family="Arial, Helvetica, sans-serif" font-size="24" text-anchor="end" dominant-baseline="central">1.00</text>
+<text x="1731.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Laissez-Faire</text>
+<rect x="1628.8" y="545.1" width="62.1" height="664.9" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1659.9,469.5 1659.9,620.8"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1652.9,469.5 1666.9,469.5"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1652.9,620.8 1666.9,620.8"/>
+<text x="1659.9" y="441.5" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.67</text>
+<rect x="1696.9" y="595.7" width="62.1" height="614.3" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1728.0,545.5 1728.0,646.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1721.0,545.5 1735.0,545.5"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1721.0,646.0 1735.0,646.0"/>
+<text x="1728.0" y="517.5" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.62</text>
+<rect x="1765.1" y="570.3" width="62.1" height="639.7" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1796.1,505.7 1796.1,635.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1789.1,505.7 1803.1,505.7"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1789.1,635.0 1803.1,635.0"/>
+<text x="1796.1" y="477.7" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.64</text>
+<text x="1993.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Altruism</text>
+<rect x="1890.8" y="438.3" width="62.1" height="771.7" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1921.9,413.0 1921.9,463.7"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1914.9,413.0 1928.9,413.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1914.9,463.7 1928.9,463.7"/>
+<text x="1921.9" y="385.0" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.78</text>
+<rect x="1958.9" y="435.6" width="62.1" height="774.4" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="1990.0,395.8 1990.0,475.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1983.0,395.8 1997.0,395.8"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="1983.0,475.4 1997.0,475.4"/>
+<text x="1990.0" y="367.8" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.78</text>
+<rect x="2027.1" y="433.3" width="62.1" height="776.7" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2058.1,383.7 2058.1,482.9"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2051.1,383.7 2065.1,383.7"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2051.1,482.9 2065.1,482.9"/>
+<text x="2058.1" y="355.7" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.78</text>
+<text x="2255.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Redistribution</text>
+<rect x="2152.8" y="1028.5" width="62.1" height="181.5" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2183.9,982.0 2183.9,1075.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2176.9,982.0 2190.9,982.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2176.9,1075.0 2190.9,1075.0"/>
+<text x="2183.9" y="954.0" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.18</text>
+<rect x="2220.9" y="738.3" width="62.1" height="471.7" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2252.0,629.5 2252.0,847.0"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2245.0,629.5 2259.0,629.5"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2245.0,847.0 2259.0,847.0"/>
+<text x="2252.0" y="601.5" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.47</text>
+<rect x="2289.1" y="702.2" width="62.1" height="507.8" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2320.1,544.4 2320.1,860.1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2313.1,544.4 2327.1,544.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2313.1,860.1 2327.1,860.1"/>
+<text x="2320.1" y="516.4" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.51</text>
+<text x="2517.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Rebellion</text>
+<rect x="2414.8" y="801.9" width="62.1" height="408.1" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2445.9,760.4 2445.9,843.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2438.9,760.4 2452.9,760.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2438.9,843.3 2452.9,843.3"/>
+<text x="2445.9" y="732.4" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.41</text>
+<rect x="2482.9" y="814.1" width="62.1" height="395.9" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2514.0,762.9 2514.0,865.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2507.0,762.9 2521.0,762.9"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2507.0,865.3 2521.0,865.3"/>
+<text x="2514.0" y="734.9" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.40</text>
+<rect x="2551.1" y="774.8" width="62.1" height="435.2" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2582.1,684.4 2582.1,865.3"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2575.1,684.4 2589.1,684.4"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2575.1,865.3 2589.1,865.3"/>
+<text x="2582.1" y="656.4" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.44</text>
+<text x="2779.0" y="1235.0" fill="rgb(25,35,50)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">Redist+Reb</text>
+<rect x="2676.8" y="1019.8" width="62.1" height="190.2" fill="rgb(31,119,180)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2707.9,974.9 2707.9,1064.7"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2700.9,974.9 2714.9,974.9"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2700.9,1064.7 2714.9,1064.7"/>
+<text x="2707.9" y="946.9" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.19</text>
+<rect x="2744.9" y="936.3" width="62.1" height="273.7" fill="rgb(44,160,44)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2776.0,878.9 2776.0,993.8"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2769.0,878.9 2783.0,878.9"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2769.0,993.8 2783.0,993.8"/>
+<text x="2776.0" y="850.9" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.28</text>
+<rect x="2813.1" y="907.8" width="62.1" height="302.2" fill="rgb(255,127,14)" stroke="none" stroke-width="1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="2844.1,880.1 2844.1,935.5"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2837.1,880.1 2851.1,880.1"/>
+<polyline fill="none" stroke="rgb(20,20,20)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="2837.1,935.5 2851.1,935.5"/>
+<text x="2844.1" y="852.1" fill="rgb(20,30,45)" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" dominant-baseline="hanging">0.30</text>
+</svg>

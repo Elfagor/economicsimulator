@@ -1,0 +1,15 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# OS / Office / IDE lock and scratch files
+~$*.docx
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Ignore ad-hoc simulation outputs, keep the curated journal study dataset & figures
+outputs/*
+!outputs/journal_study/

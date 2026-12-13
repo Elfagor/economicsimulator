@@ -1,0 +1,296 @@
+"""Test unitari e di integrazione per il simulatore economico."""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import tempfile
+import unittest
+import numpy as np
+
+from sim_econ.config import SimulationConfig
+from sim_econ.engine import SimulationEngine
+from sim_econ.exporters import export_csv_json, export_matlab_bundle
+from sim_econ.models import AgentSpec, AgentStrategy, ItemSpec, ItemType
+from sim_econ.plotting import generate_all_plots, generate_all_svg_charts
+from sim_econ.presets import (
+    build_parametric_scenario,
+    preset_biological_panic,
+    preset_cascade_reconversion,
+    preset_complex_full,
+    preset_endogenous_money,
+    preset_stationary_1111,
+)
+from sim_econ.pricing import compute_urgency_rate, tradable_surplus
+
+
+class TestEconomicSimulator(unittest.TestCase):
+    def test_stationary_1111_equilibrium(self) -> None:
+        cfg = preset_stationary_1111(num_days=10, seed=42)
+        hist = SimulationEngine(cfg).run()
+
+        self.assertEqual(int(hist.alive_count[-1]), 4)
+        self.assertEqual(len(hist.deaths), 0)
+        # 4 agenti -> C(4,2) = 6 scambi al giorno per 10 giorni = 60 scambi totali
+        self.assertEqual(len(hist.trades), 60)
+        # Alla fine di ogni giornata (ora 23), tutti hanno consumato e nessun surplus resta
+        eod_indices = np.arange(23, cfg.total_steps, 24)
+        self.assertTrue(np.allclose(hist.total_available_by_item[eod_indices], 0.0))
+        self.assertTrue(np.allclose(hist.total_accumulated_by_item[eod_indices], 0.0))
+        self.assertTrue(np.allclose(hist.deprivation_hours, 0.0))
+
+    def test_service_perishability_and_resale_asymmetry(self) -> None:
+        items = [
+            ItemSpec(0, "Oro", ItemType.GOOD, durability=1.0, base_value=1.0),
+            ItemSpec(1, "Taglio", ItemType.SERVICE, durability=0.0, base_value=1.0),
+        ]
+        # Agente 0 produce Oro (10/g), Agente 1 produce Taglio (10/g), fabbisogno 1 ciascuno
+        agents = [
+            AgentSpec(0, "Minatore", 0, 10.0, consumption_qty={0: 1.0, 1: 1.0}, consumption_period_hours={0: 24, 1: 24}, max_deprivation_hours={0: 72.0, 1: 72.0}),
+            AgentSpec(1, "Barbiere", 1, 10.0, consumption_qty={0: 1.0, 1: 1.0}, consumption_period_hours={0: 24, 1: 24}, max_deprivation_hours={0: 72.0, 1: 72.0}),
+        ]
+        cfg = SimulationConfig(
+            name="asymmetry_test",
+            num_days=3,
+            enable_commodity_money=True,
+            central_market=True,
+            enable_reconversion=False,
+            enable_learning=False,
+            items=items,
+            agents=agents,
+        )
+        eng = SimulationEngine(cfg)
+        hist = eng.run()
+
+        # A fine giornata i servizi devono azzerarsi (0), mentre il bene durevole si accumula (> 0)
+        eod = np.arange(23, cfg.total_steps, 24)
+        self.assertTrue(np.allclose(hist.total_available_by_item[eod, 1], 0.0))
+        self.assertGreater(float(hist.total_available_by_item[eod[-1], 0]), 0.0)
+
+        # Il Minatore non puo rivendere il servizio Taglio (solo produttore), ma il Barbiere puo rivendere Oro
+        eng.states[0].inventory[1] = 5.0
+        self.assertEqual(tradable_surplus(eng.states[0], items[1], cfg), 0.0)
+        eng.states[1].inventory[0] = 5.0
+        self.assertGreater(tradable_surplus(eng.states[1], items[0], cfg), 0.0)
+
+    def test_hyperbolic_urgency_and_deprivation_death(self) -> None:
+        cfg = SimulationConfig(urgency_mode="hyperbolic", base_bid_increment_x0=0.05, urgency_alpha=1.2, urgency_epsilon=0.5)
+        r_safe = compute_urgency_rate(48.0, 0.0, cfg)
+        r_mid = compute_urgency_rate(48.0, 40.0, cfg)
+        r_panic = compute_urgency_rate(48.0, 47.0, cfg)
+        self.assertLess(r_safe, r_mid)
+        self.assertLess(r_mid, r_panic)
+
+        # Agente isolato senza produttore del bene vitale muore esattamente a z ore
+        items = [ItemSpec(0, "Acqua", ItemType.GOOD, durability=1.0, base_value=1.0, essential=True)]
+        agents = [
+            AgentSpec(0, "Solo", None, 0.0, consumption_qty={0: 1.0}, consumption_period_hours={0: 24}, max_deprivation_hours={0: 10.0})
+        ]
+        cfg_die = SimulationConfig(name="death_test", num_days=2, enable_reconversion=False, enable_learning=False, items=items, agents=agents)
+        hist = SimulationEngine(cfg_die).run()
+        self.assertEqual(int(hist.alive_count[-1]), 0)
+        self.assertEqual(len(hist.deaths), 1)
+        self.assertEqual(hist.deaths[0].step, 9)  # 10 ore di privazione: step 0..9
+
+    def test_variable_ratio_barter(self) -> None:
+        # 123 A vs 72 B-scale ratio: verifichiamo scambi multi-unita con rapporto != 1
+        items = [
+            ItemSpec(0, "Bene_A", ItemType.GOOD, durability=1.0, base_value=1.0),
+            ItemSpec(1, "Serv_B", ItemType.SERVICE, durability=0.0, base_value=1.7),
+        ]
+        agents = [
+            AgentSpec(0, "ProdA", 0, 200.0, consumption_qty={0: 20.0, 1: 40.0}, consumption_period_hours={0: 24, 1: 24}, max_deprivation_hours={0: 72.0, 1: 72.0}),
+            AgentSpec(1, "ProdB", 1, 120.0, consumption_qty={0: 80.0, 1: 10.0}, consumption_period_hours={0: 24, 1: 24}, max_deprivation_hours={0: 72.0, 1: 72.0}),
+        ]
+        cfg = SimulationConfig(
+            name="var_ratio",
+            num_days=3,
+            central_market=True,
+            enable_reconversion=False,
+            enable_learning=False,
+            items=items,
+            agents=agents,
+        )
+        hist = SimulationEngine(cfg).run()
+        self.assertGreater(len(hist.trades), 0)
+        self.assertTrue(any(abs(tr.exchange_ratio - 1.0) > 0.1 for tr in hist.trades))
+
+    def test_complex_presets_plots_and_matlab_export(self) -> None:
+        for fn in (preset_biological_panic, preset_endogenous_money, preset_cascade_reconversion, preset_complex_full):
+            cfg = fn(num_days=6)
+            hist = SimulationEngine(cfg).run()
+            self.assertEqual(hist.steps.size, 6 * 24)
+
+        cfg_custom = build_parametric_scenario(num_agents=10, num_goods=2, num_services=2, num_days=5)
+        round_trip = SimulationConfig.from_dict(cfg_custom.to_dict())
+        self.assertEqual(len(round_trip.agents), 10)
+        hist = SimulationEngine(round_trip).run()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            plot_files = generate_all_plots(hist, round_trip, out)
+            svg_files = generate_all_svg_charts(hist, round_trip, out / "svg_fallback")
+            csv_files = export_csv_json(hist, round_trip, out)
+            ml_files = export_matlab_bundle(hist, round_trip, out)
+
+            self.assertGreaterEqual(len(plot_files), 8)
+            self.assertGreaterEqual(len(svg_files), 5)
+            for pf in plot_files + svg_files:
+                self.assertTrue(pf.exists() and pf.stat().st_size > 200, f"File mancante o vuoto: {pf}")
+            self.assertTrue(any(p.name == "dashboard.html" for p in plot_files))
+            self.assertTrue(any(p.name == "items_timeseries.csv" for p in csv_files))
+            self.assertTrue(any(p.name == "load_and_plot_sim.m" for p in ml_files))
+            self.assertTrue(any(p.name == "run_abm_model.m" for p in ml_files))
+
+    def test_hoarder_withholding_rl_and_strategy_shares(self) -> None:
+        cfg = build_parametric_scenario(
+            num_agents=12,
+            num_goods=3,
+            num_services=2,
+            production_qty=10.0,
+            requirement_qty=1.0,
+            deprivation_hours_z=72.0,
+            consumption_period_hours=24,
+            num_days=8,
+            hoarder_share=0.25,
+            intermediary_share=0.17,
+            learning_mode="rl",
+            learning_interval_days=2,
+            hoarder_withhold_in_peace=True,
+        )
+        strats = [a.strategy for a in cfg.agents]
+        self.assertIn(AgentStrategy.HOARDER, strats)
+        self.assertIn(AgentStrategy.INTERMEDIARY, strats)
+        self.assertIn(AgentStrategy.PRODUCER, strats)
+        hist = SimulationEngine(cfg).run()
+        self.assertEqual(hist.steps.size, 8 * 24)
+
+    def test_individual_capability_toggles(self) -> None:
+        items = [ItemSpec(0, "Acqua", ItemType.GOOD, durability=1.0, base_value=2.0, essential=True)]
+        agents = [
+            AgentSpec(0, "Solo", None, 0.0, consumption_qty={0: 1.0}, consumption_period_hours={0: 24}, max_deprivation_hours={0: 5.0})
+        ]
+        # Con enable_bid_escalation=False e enable_deprivation_death=False:
+        # le offerte non salgono e l'agente non muore anche oltre z ore
+        cfg = SimulationConfig(
+            name="toggles_off",
+            num_days=2,
+            enable_bid_escalation=False,
+            enable_bid_relaxation=False,
+            enable_deprivation_death=False,
+            enable_service_eod_discount=False,
+            enable_reconversion=False,
+            enable_learning=False,
+            items=items,
+            agents=agents,
+        )
+        hist = SimulationEngine(cfg).run()
+        self.assertEqual(int(hist.alive_count[-1]), 1)
+        self.assertEqual(len(hist.deaths), 0)
+        self.assertTrue(np.allclose(hist.bid_values[:, 0, 0], 2.0))
+
+    def test_goods_variable_shelf_life_fifo_and_infinite(self) -> None:
+        # Bene 0 dura 2 giorni, Bene 1 dura infinito; entrambi prodotti una sola volta al giorno 0 (scorta iniziale)
+        items = [
+            ItemSpec(0, "Latte_2gg", ItemType.GOOD, shelf_life_days=2.0, durability=1.0, base_value=1.0),
+            ItemSpec(1, "Oro_Inf", ItemType.GOOD, shelf_life_days=math.inf, durability=1.0, base_value=1.0),
+        ]
+        agents = [
+            AgentSpec(
+                0,
+                "Custode",
+                None,
+                0.0,
+                initial_inventory={0: 10.0, 1: 10.0},
+                consumption_qty={0: 1.0, 1: 1.0},
+                consumption_period_hours={0: 24, 1: 24},
+                max_deprivation_hours={0: math.inf, 1: math.inf},
+            )
+        ]
+        cfg = SimulationConfig(
+            name="shelf_life_test",
+            num_days=3,
+            enable_reconversion=False,
+            enable_learning=False,
+            items=items,
+            agents=agents,
+        )
+        hist = SimulationEngine(cfg).run()
+        # Giorno 0 fine (step 23): consumati 1+1 -> restano 9 Latte (eta 1 < 2, sopravvive) e 9 Oro
+        self.assertAlmostEqual(float(hist.total_available_by_item[23, 0]), 9.0)
+        self.assertAlmostEqual(float(hist.total_available_by_item[23, 1]), 9.0)
+        # Giorno 1 fine (step 47): consumato 1 Latte -> restano 8 che compiono 2 giorni (>=2) -> SCADONO a 0!
+        # Oro invece scende solo di 1 -> restano 8
+        self.assertAlmostEqual(float(hist.total_available_by_item[47, 0]), 0.0)
+        self.assertAlmostEqual(float(hist.total_available_by_item[47, 1]), 8.0)
+
+    def test_altruism_redistribution_and_essentials_only_escalation(self) -> None:
+        # 1) Altruismo salva agente in crisi + essenziali only escalation
+        items = [
+            ItemSpec(0, "Cibo_Ess", ItemType.GOOD, shelf_life_days=math.inf, base_value=1.0, essential=True),
+            ItemSpec(1, "Vino_Lux", ItemType.GOOD, shelf_life_days=math.inf, base_value=1.0, essential=False),
+        ]
+        agents = [
+            AgentSpec(0, "Donatore", 0, 5.0, initial_inventory={0: 20.0}, consumption_qty={0: 1.0, 1: 0.0}, consumption_period_hours={0: 24, 1: 24}, max_deprivation_hours={0: 24.0, 1: math.inf}),
+            AgentSpec(1, "Bisognoso", None, 0.0, initial_inventory={}, consumption_qty={0: 1.0, 1: 1.0}, consumption_period_hours={0: 24, 1: 24}, max_deprivation_hours={0: 12.0, 1: math.inf}),
+        ]
+        cfg = SimulationConfig(
+            name="altruism_test",
+            num_days=2,
+            central_market=True,
+            enable_altruism=True,
+            altruism_gift_fraction=0.5,
+            enable_wealth_redistribution=True,
+            redistribution_rate=0.25,
+            redistribution_interval_days=1,
+            enable_bid_escalation=True,
+            bid_escalation_essentials_only=True,
+            enable_ask_price_adaptation=False,
+            enable_hoarding_purchases=False,
+            enable_intermediary_arbitrage=False,
+            enable_reconversion=False,
+            enable_learning=False,
+            items=items,
+            agents=agents,
+        )
+        hist = SimulationEngine(cfg).run()
+        self.assertGreater(hist.total_aid_gifts, 0)
+        self.assertGreater(hist.total_redistributed_units, 0.0)
+        # Bisognoso sopravvive grazie ad aiuto/ridistribuzione e non scala l'offerta sul bene non essenziale (Vino_Lux)
+        self.assertEqual(int(hist.alive_count[-1]), 2)
+        self.assertTrue(np.allclose(hist.bid_values[:, 1, 1], 1.0))
+
+    def test_rebellion_stress_and_expropriation(self) -> None:
+        items = [ItemSpec(0, "Cibo", ItemType.GOOD, shelf_life_days=math.inf, base_value=1.0, essential=True)]
+        agents = [
+            AgentSpec(0, "Ricco_Hoarder", 0, 10.0, strategy=AgentStrategy.HOARDER, initial_inventory={0: 30.0}, consumption_qty={0: 1.0}, consumption_period_hours={0: 24}, max_deprivation_hours={0: 48.0}, hoarding_target_days=5.0, markup_aggression=1.5, rebellion_propensity=0.0),
+            AgentSpec(1, "Ribelle_Povero", None, 0.0, initial_inventory={}, consumption_qty={0: 1.0}, consumption_period_hours={0: 24}, max_deprivation_hours={0: 18.0}, rebellion_propensity=0.95),
+        ]
+        cfg_reb = SimulationConfig(
+            name="rebellion_on",
+            num_days=3,
+            central_market=True,
+            enable_rebellion=True,
+            rebellion_stress_threshold=0.45,
+            rebellion_seize_fraction=0.40,
+            rebellion_inequality_weight=0.50,
+            rebellion_cooldown_hours=6,
+            enable_reconversion=False,
+            enable_learning=False,
+            items=items,
+            agents=agents,
+        )
+        hist_reb = SimulationEngine(cfg_reb).run()
+        self.assertGreater(hist_reb.total_rebellions, 0)
+        self.assertGreater(hist_reb.total_expropriated_units, 0.0)
+        self.assertEqual(int(hist_reb.alive_count[-1]), 2)
+
+        # Con propensione=0 l'agente non si ribella anche con enable_rebellion=True
+        cfg_pac = SimulationConfig.from_dict(cfg_reb.to_dict())
+        cfg_pac.agents[1].rebellion_propensity = 0.0
+        hist_pac = SimulationEngine(cfg_pac).run()
+        self.assertEqual(hist_pac.total_rebellions, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
