@@ -1,0 +1,484 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\onehalfspacing
+
+\title{\textbf{Ontological Asymmetry, Biological Urgency, and Endogenous Local Liquidity in Decentralized Barter Economies}}
+
+\author{
+    Silvano Mignanti\thanks{Corresponding author.}\\
+    \small I.T.E. ``Guido Baccelli'', Civitavecchia, Italy
+}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Standard monetary search and general equilibrium models rarely distinguish between the physical ontology of material goods and immaterial services. In decentralized barter economies without pre-existing fiat money, however, material goods can be stored across periods and resold by any holder, whereas immaterial services cannot be stockpiled, cannot be resold by third parties, and lose unutilized daily capacity at the start of a new day. We present a strictly decentralized, ODD-documented agent-based model (ABM) combining this \emph{ontological asymmetry} with hyperbolic biological survival constraints and a composite \emph{local-liquidity valuation and precautionary accumulation package}. Through a constrained 6-cell factorial campaign (300 simulations, $N=30$ agents, 40 days, 50 matched seeds per cell), we test three formal hypotheses using paired Wilcoxon signed-rank tests, matched-pairs rank-biserial correlations ($r_{\text{rb}}$), 95\% confidence intervals, and Holm--Bonferroni-adjusted $p$-values ($p_{\text{Holm}}$), while reporting inequality strictly on positive-wealth realizations alongside mortality-inclusive metrics ($\text{Gini}_{\text{all}}$). First, without goods resalability, double-coincidence-of-wants frictions on sparse networks (initial mean degree $k=4$) are lethal, driving survival below $1\%$ ($0.9\% \pm 4.6\%$). Second, enabling goods resalability rescues survival by $+61.6$ to $+63.9$ percentage points (pp, $p_{\text{Holm}} < 0.001$) but concentrates $93.5\%$--$94.9\%$ of aggregate wealth in goods producers (positive-wealth $\text{Gini}_{\text{all}} = 0.767$--$0.769$). Third, activating the composite local-liquidity valuation and precautionary accumulation package raises survival by an additional $+24.8$ to $+26.5$ percentage points ($88.9\%$--$89.1\%$, $p_{\text{Holm}} < 0.001$), elevates non-consumption payment acceptance by $+19.3$ to $+32.7$ percentage points (to $46.0\%$--$46.1\%$ of trades across $71.5\%$--$76.4\%$ of agents), and lowers aggregate Goods Wealth Share ($S_G$) to $75.6\%$ (per-capita median G/S ratio $2.12\times$) without end-of-day service discounting versus $84.8\%$ (median $3.66\times$) under the EOD service bargaining and valuation package ($+9.2$ percentage points, $p_{\text{Holm}} < 0.001$; conditional $\text{EOD} \times \text{Local Liquidity}$ interaction $+10.84$ pp, $p_{\text{Holm}} < 10^{-6}$).
+\end{abstract}
+
+\noindent\textbf{Keywords:} Agent-based computational economics; Decentralized barter; Goods vs.\ services asymmetry; Endogenous local liquidity; Biological urgency; Survivorship bias; ODD protocol.
+
+\noindent\textbf{JEL Classification:} C63, D31, D51, D83, E42.
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+% =====================================================================
+
+A central question in monetary theory and agent-based computational economics (ACE) is how decentralized economies overcome the double coincidence of wants, sustain population survival, and distribute wealth in the absence of a Walrasian auctioneer or exogenous fiat currency \citep{menger1892origin,jones1976origin,kiyotaki1989money,kiyotaki1993search,wallace1998dictum,tesfatsion2006handbook,epstein1996growing,delli2010complexity,fagiolo2017macroeconomic}. While classical and search-theoretic models establish that differential storage costs or marketability can select a commodity medium of exchange \citep{marimon1990money,howitt2000emergence,duffy2001learning}, they typically treat all traded objects as homogeneous goods with varying carrying costs.
+
+In real pre-monetary and credit-constrained economies, however, a deeper \emph{ontological asymmetry} separates material goods from immaterial services:
+\begin{enumerate}
+    \item \textbf{Storability:} Material goods persist across periods subject to finite or infinite shelf life, whereas immaterial services (e.g., transport, care) cannot be stockpiled across days.
+    \item \textbf{Resalability:} Any agent holding a material good can resell it to third parties, enabling indirect exchange and intermediation; services can only be supplied by their originator.
+    \item \textbf{Intraday Bargaining Expiration:} Because unutilized service capacity vanishes at the end of the day, service producers suffer monotonic bargaining-power decay as the day ends, whereas goods producers can withhold surplus without immediate loss.
+\end{enumerate}
+
+When this ontological asymmetry operates under \emph{biological survival constraints}---where unmet deprivation beyond horizon $z$ causes death---local matching frictions become existential. This paper isolates the causal mechanisms linking physical item ontology, indirect monetary emergence, and structural wealth inequality. Specifically, we formulate and test three falsifiable hypotheses:
+\begin{itemize}
+    \item \textbf{H1 (Resalability and Survival):} On sparse decentralized networks under biological deprivation constraints, pure producer-only barter fails to overcome the double coincidence of wants, leading to near-total collapse; enabling third-party resalability of material goods significantly increases survival.
+    \item \textbf{H2 (Conditional EOD Penalty and Survivorship Bias):} Even with identical initial endowments and production capacities, goods resalability creates a structural wealth advantage for goods producers that is underestimated if inequality is measured only among survivors (survivorship bias); furthermore, the distributional penalty of the end-of-day (EOD) service bargaining and valuation package is \emph{conditional} on the presence of the composite local-liquidity package, shifting $S_G$ toward goods producers under local liquidity while remaining negligible without it.
+    \item \textbf{H3 (Composite Local-Liquidity Package):} Activating the composite local-liquidity valuation and precautionary accumulation package raises non-consumption payment acceptance (acceptance of payment without immediate consumption need), increases survival, and narrows the goods--services wealth gap (we also report the Herfindahl--Hirschman payment concentration index $\text{HHI}$ strictly as a descriptive indicator rather than a causal outcome of H3).
+\end{itemize}
+
+To ensure theoretical focus and avoid diluting these core mechanisms, institutional stabilization regimes (e.g., altruism, fiscal redistribution, and endogenous rebellion) are intentionally excluded from this study and reserved for a companion institutional paper. Our contribution is theoretical-exploratory: we verify core software edge cases via automated unit tests (including a stationary 1:1 barter benchmark: 4 symmetric agents, 2 non-perishable goods and 2 services, 60 trades over 10 days with zero deprivation and zero mortality), and test causal mechanisms via a 50-seed factorial design with paired non-parametric Wilcoxon signed-rank tests.
+
+% =====================================================================
+\section{Model Description (ODD Protocol)}
+\label{sec:model}
+% =====================================================================
+
+Following the standard ODD (Overview, Design concepts, Details) protocol for agent-based models \citep{grimm2020odd}, Table~\ref{tab:odd} summarizes the model architecture, and Table~\ref{tab:params} lists all state variables and baseline parameters.
+
+\begin{table}[htbp]
+\centering
+\caption{ODD Protocol Summary of the Decentralized Barter Agent-Based Model.}
+\label{tab:odd}
+\footnotesize
+\begin{tabular}{p{3.2cm}p{11.5cm}}
+\toprule
+\textbf{ODD Element} & \textbf{Specification} \\
+\midrule
+\textbf{Purpose} & Isolate how goods--services ontological asymmetry (storability, resalability, intraday expiration) and biological urgency govern survival, endogenous commodity money emergence, and wealth distribution in strictly decentralized barter. \\
+\textbf{Entities \& Scales} & $N=30$ heterogeneous agents on an undirected Watts--Strogatz small-world network (initial mean degree $k_{\text{init}}=4$, rewiring probability $p=0.25$); $M=5$ essential items ($3$ goods with shelf lives of $3$ days, $15$ days, and $\infty$; $2$ expiring services). Discrete hourly steps $t = 0, \dots, 24D-1$ over simulation horizon $D=40$ days ($960$ steps). \\
+\textbf{Process Overview} & Each hour: (1) production; (2) continuous consumption; (3) randomized bilateral local barter with referrals; (4) EMA commodity-money score update; (5) hyperbolic bid escalation, deprivation tracking, and mortality; (6) strictly local ask-price adaptation (median of alive neighbors' bids); (7) end-of-day service expiration and FIFO goods aging. \\
+\textbf{Design Concepts} & \emph{Emergence}: indirect monetary acceptance, wealth inequality, mortality cascades. \emph{Adaptation}: hyperbolic urgency bidding, local ask adaptation, optional productive reconversion. \emph{Interaction}: local bilateral negotiation + word-of-mouth referrals + pairwise trust/boycott memory. \emph{Stochasticity}: network wiring, hourly buyer ordering, partner selection. \\
+\textbf{Initialization} & Zero initial inventories; uniform production capacity ($P_i = 10$ units/day) assigned evenly across the $5$ items ($6$ producers per item: $18$ goods producers and $12$ service producers); daily essential consumption requirement $q_{i,k}=1.0$ units per agent $i$ and item $k$; maximum unmet deprivation horizon before mortality $z_{i,k}=72$ hours; hoarder share $\pi_H = 0.20$ ($20\%$ hoarders, $80\%$ standard producers). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mathematical Formulation}
+
+\paragraph{Ontological Asymmetry and FIFO Perishability.}
+Items $\mathcal{K} = \mathcal{K}_G \cup \mathcal{K}_S$ are partitioned into material goods ($\mathcal{K}_G$) tracked in First-In-First-Out (FIFO) age lots with shelf life $L_k \in \mathbb{R}_{>0} \cup \{\infty\}$, and immaterial services ($\mathcal{K}_S$) whose unconsumed daily capacity resets to zero at the end of each day ($h = t \bmod 24 = 23$, where $h \in \{0, \dots, 23\}$ is the hour of the day). The effective durability index of item $k$ is $d_k = 0$ for $k \in \mathcal{K}_S$, $d_k = 1$ for $L_k = \infty$, and $d_k = L_k / (L_k + \tau_d)$ for finite $L_k$ (with characteristic decay scale $\tau_d = 2$ days). Each agent $i$ maintains an available inventory/capacity $I_{i,k}(t)$, a subjective bid valuation $b_{i,k}(t)$ (maximum willingness to pay for item $k$), and an ask price $a_{i,k}(t)$ (minimum willingness to accept when selling item $k$), all initialized at the item's exogenous baseline reference value $v_k^0$ (superscript $0$ denotes the $t=0$ reference benchmark, subscript $k$ indexes the item; vector $(v_1^0, \dots, v_5^0) = (1.5, 1.5, 2.0, 1.0, 1.0)$).
+
+When the end-of-day (EOD) service bargaining and valuation package is enabled, a service producer's minimum ask decays multiplicatively by factor $\delta_{\text{EOD}}(h_{\text{rem}})$ as a function of remaining daily hours $h_{\text{rem}} = 23 - h \in \{0, \dots, 23\}$ (with $H = 24$ hours per day):
+\begin{equation}
+    \delta_{\text{EOD}}(h_{\text{rem}}) = \max\!\left(\underline{\delta},\; \left(\frac{h_{\text{rem}}}{H}\right)^{\gamma}\right), \quad \gamma = 1.5,\; \underline{\delta} = 0.08,
+\end{equation}
+where $\gamma = 1.5$ is the decay curvature exponent and $\underline{\delta} = 0.08$ is the minimum floor of the ask multiplier. The seller's bargaining weight $w_{\text{seller}} \in [0, 1]$ in bilateral price formation follows a strict precedence hierarchy:
+\begin{equation*}
+    w_{\text{seller}} =
+    \begin{cases}
+        0.88 & \text{if buyer } i \text{ is in biological crisis and seller } j \text{ is a hoarder}, \\
+        0.75 & \text{if buyer } i \text{ is in biological crisis and seller } j \text{ is a standard producer}, \\
+        0.20 & \text{if buyer } i \text{ is not in crisis, EOD is enabled, } j \in \mathcal{K}_S \text{ producer, and } h_{\text{rem}} \le 3, \\
+        0.50 & \text{otherwise (symmetric baseline)}.
+    \end{cases}
+\end{equation*}
+When the EOD service package is disabled, the intraday ask decay, the reduced seller bargaining weight ($0.20$), and the late-day durable-reserve bonus are all strictly turned off.
+
+\paragraph{Biological Deprivation and Hyperbolic Urgency.}
+If agent $i$ fails to secure its required quantity $q_{i,k}=1$ of essential item $k$, its cumulative deprivation $\Delta t_{i,k}$ increments by 1 hour. Death occurs permanently if $\Delta t_{i,k} \ge z_{i,k} = 72$h. Agent $i$'s bid valuation $b_{i,k}(t)$ (with baseline reference value $v_k^0$) escalates multiplicatively as $b_{i,k}(t+1) = \min(b_{i,k}(t)(1 + x_{i,k}(t)), 500\,v_k^0)$ with hyperbolic urgency rate $x_{i,k}(t)$:
+\begin{equation}
+    x_{i,k}(t) = \min\!\left(10.0,\; x_0 \left(\frac{z_{i,k}}{\max(\varepsilon,\, z_{i,k} - \Delta t_{i,k}(t))}\right)^{\alpha}\right), \quad x_0 = 0.05,\; \alpha = 1.2,\; \varepsilon = 0.5\text{h},
+\end{equation}
+where $x_0 = 0.05$ is the baseline escalation rate, $\alpha = 1.2$ is the hyperbolic curvature exponent, and $\varepsilon = 0.5\text{h}$ regularizes the denominator near starvation. When satiated, $b_{i,k}(t)$ relaxes toward $v_k^0$ at hourly rate $\rho = 0.15$:
+\begin{equation}
+    b_{i,k}(t+1) = (1 - \rho)\,b_{i,k}(t) + \rho\,v_k^0.
+\end{equation}
+An agent is in \emph{biological crisis} whenever $(z_{i,k} - \Delta t_{i,k})/z_{i,k} \le 0.35$.
+
+\paragraph{Bilateral Barter and Local-Liquidity Valuation.}
+In a bilateral encounter where buyer $i$ seeks item $k$ from seller $j$ and offers item $m \neq k$, seller $j$'s valuation $V_{j,m}$ equals its consumption bid $b_{j,m}(t)$ if $j$ has unmet consumption need for $m$. If $j$ is already satiated in $m$, services have zero payment value ($V_{j,m} = 0$), whereas durable goods ($m \in \mathcal{K}_G$, when third-party goods resalability is enabled) retain reserve valuation $V_{j,m} = V_{j,m}^{\text{res}}(t)$:
+\begin{multline}
+    V_{j,m}^{\text{res}}(t) = \bar{v}_{j,m} \cdot d_m \cdot \max\!\Big(\mathbb{I}_{\text{mon}}\big(0.45 + 0.55\min(1, 0.85\,C_{j,m}(t))\big), \\
+    \mathbb{I}_{\text{hoard}}(0.60 + 0.20\,\mu_j),\; \mathbb{I}_{\text{serv,EOD}}(0.40 + 0.55\,e_{\text{EOD}})\Big),
+\end{multline}
+where $\bar{v}_{j,m} = \max(v_m^0, \tfrac{1}{2}(v_m^0 + a_{j,m}(t)))$ combines the item's exogenous benchmark $v_m^0$ with seller $j$'s current ask price $a_{j,m}(t)$. The binary indicators $\mathbb{I}_{\text{mon}}, \mathbb{I}_{\text{hoard}}, \mathbb{I}_{\text{serv,EOD}}$ (each in $\{0, 1\}$) activate respectively the local-liquidity module, the hoarder strategy (with markup-aggression parameter $\mu_j = 1.0$ for hoarders), and the EOD service-reserve bonus. Specifically, $\mathbb{I}_{\text{serv,EOD}}$ activates strictly for service producers when $h_{\text{rem}} \le H/4 = 6$ ($h \in \{17, \dots, 23\}$) and the EOD service package is enabled, with normalized midnight proximity
+\begin{equation*}
+    e_{\text{EOD}} = 1 - \frac{h_{\text{rem}}}{H} \in [0.75, 1.0].
+\end{equation*}
+Each agent $i$ initializes its local EMA liquidity score at $C_{i,k}(0) = 0$ and updates it solely from observations across $i$ and its alive network neighbors $\mathcal{N}_i(t)$ (eliminating any global monetary broadcast). Let $D_{i,k}(t)$ denote the \emph{count of unmet-demand events} observed locally for item $k$ (incremented by $1$ per unsatisfied agent-hour), and let $R_{i,k}(t)$ denote the \emph{quantity of goods} exchanged in locally observed resale trades. Because these two signals have different dimensions, each is normalized locally across items: $\widetilde{D}_{i,k}(t) = D_{i,k}(t) / \max(1, \max_l D_{i,l}(t))$ and $\widetilde{R}_{i,k}(t) = R_{i,k}(t) / \max(1, \max_l R_{i,l}(t))$. For goods ($k \in \mathcal{K}_G$), the raw liquidity signal is $C_{i,k}^{\text{raw}}(t) = d_k \big[0.60\,\widetilde{D}_{i,k}(t) + 0.40\,\beta_R\,\widetilde{R}_{i,k}(t)\big]$ (where $\beta_R = 1$ if resalability is enabled and $0$ otherwise), while $C_{i,k}^{\text{raw}}(t) = 0$ for services; the EMA score then updates as
+\begin{equation}
+    C_{i,k}(t+1) = (1 - \alpha_{\text{EMA}})\,C_{i,k}(t) + \alpha_{\text{EMA}}\,C_{i,k}^{\text{raw}}(t), \quad \alpha_{\text{EMA}} = 0.25.
+\end{equation}
+When the local-liquidity package is enabled, it operates as a composite \emph{local-liquidity valuation and precautionary accumulation package}: in addition to the $0.45$ base durable-reserve factor plus $0.55\min(1, 0.85\,C_{j,m}(t))$ in $V_{j,m}^{\text{res}}$, active liquidity scores ($C_{i,k}(t) > 0$) increment agents' precautionary hoarding desire by $+0.25\,C_{i,k}(t)\,d_k$.
+
+During bilateral negotiation, seller $j$'s stored ask price $a_{j,k}(t)$ is modulated into an effective ask price
+\begin{equation}
+    \widetilde{a}_{j,k}(t) = a_{j,k}(t)\,\delta_{\text{EOD}}(t)\,m_{\text{pred}}(t)\,m_{\text{withhold}}(t),
+\end{equation}
+where each multiplier equals $1$ when inactive: $\delta_{\text{EOD}}(t) = \delta_{\text{EOD}}(h_{\text{rem}})$ for service producers when EOD is enabled; $m_{\text{pred}}(t) = 1 + 1.5(0.5 + \mu_j) = 3.25$ for hoarders ($\mu_j=1$) or $1.375$ for standard producers when buyer $i$ is in biological crisis; and $m_{\text{withhold}}(t) = 1 + 0.75\max(0.3, \mu_j) = 1.75$ for hoarders selling essential goods outside crisis when $I_{j,k}(t) \le 3.5\,q_{j,k}$ (mutually exclusive with crisis predation).
+
+Bilateral exchange incorporates directional trust $T_{ij}(t) \in [0, 1]$ (buyer $i$'s trust in seller $j$, initialized at $1.0$). For candidate trades with positive inventories ($I_{j,k}(t) > 0, I_{i,m}(t) > 0$) and positive payment valuation ($V_{j,m}(t) > 0$), the \emph{bargaining acceptance condition} is
+\begin{equation}
+    \frac{b_{i,k}(t)}{a_{i,m}(t)}\,\tau_{ij}(t) \ge \frac{\widetilde{a}_{j,k}(t)}{V_{j,m}(t)}, \quad \tau_{ij}(t) = \begin{cases} 1.0 & \text{if buyer } i \text{ is in biological crisis}, \\ 0.5 + 0.5\,\operatorname{clip}(T_{ij}(t), 0, 1) & \text{otherwise}. \end{cases}
+\end{equation}
+When satisfied---and provided compatible discrete integer quantities $(q_k, q_m)$ exist within available inventories, buyer need, and $\pm 5\%$ rounding tolerance---the trade executes at the weighted geometric mean exchange ratio $(\widetilde{a}_{j,k}/V_{j,m})^{1 - w_{\text{seller}}} \cdot (b_{i,k}\tau_{ij}/a_{i,m})^{w_{\text{seller}}}$. After each trade, $T_{ij}$ drops by $0.35$ if buyer $i$ was in crisis and the effective-to-baseline price ratio (gouging ratio) was $\ge 1.8$, recovers by $+0.03$ if the gouging ratio was $\le 1.15$, and remains unchanged in $(1.15, 1.8)$, with a passive recovery of $+0.03$ at the end of each day; in non-crisis periods, buyers boycott sellers with $T_{ij} < 0.35$ when trusted alternatives exist. Finally, each alive agent adapts its ask prices toward the local median of alive neighbors' bids:
+\begin{equation}
+    a_{i,k}(t+1) = (1 - \rho)\,a_{i,k}(t) + \rho\,\operatorname{median}_{j \in \mathcal{N}_i(t)} b_{j,k}(t), \quad \rho = 0.15.
+\end{equation}
+
+\begin{algorithm}[htbp]
+\caption{Hourly Simulation Step (Strictly Decentralized Mode)}
+\label{alg:step}
+\footnotesize
+\begin{algorithmic}[1]
+\For{each step $t = 0, \dots, 24D-1$}
+    \State Execute daily production ($h=0$) and continuous consumption for all alive agents
+    \State Shuffle alive agents; each buyer $i$ selects urgent unmet items (and durable reserves if enabled)
+    \For{each buyer $i$ and wanted item $k$}
+        \State Contact a single pool of at most $c=4$ alive neighbors (prioritizing learned word-of-mouth referrals, then random neighbors)
+        \State Negotiate bilateral barter quantities $(q_k, q_m)$; log non-consumption payment acceptance
+        \State Transfer FIFO lots preserving batch ages; update pairwise trust $T_{i,j}$
+    \EndFor
+    \For{each alive agent $i$}
+        \State Update local EMA scores $C_{i,k}(t)$ from own and alive-neighbor demand and resale observations
+    \EndFor
+    \State Update hyperbolic bids $b_{i,k}$, deprivation $\Delta t_{i,k}$, and remove dead agents ($\Delta t_{i,k} \ge z_{i,k}$)
+    \State Adapt each alive agent's ask prices $a_{i,k}$ toward the \emph{local} median of alive neighbors' bids
+    \If{$h = 23$ (midnight)}
+        \State Expire all unconsumed service capacity ($I_{i,k} \leftarrow 0$ for $k \in \mathcal{K}_S$); age and expire FIFO goods lots
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[htbp]
+\centering
+\caption{Baseline Parameters of the Factorial Experimental Campaign.}
+\label{tab:params}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrl}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Description} \\
+\midrule
+Agents / Days / Seeds & $N, D, S$ & $30, 40, 50$ & Population, horizon (960 steps), matched seeds \\
+Goods shelf lives & $(L_1, L_2, L_3)$ & $3, 15, \infty$ days & Perishable food ($k=1$), storable grain ($k=2$), durable metal ($k=3$) \\
+Services & $|\mathcal{K}_S|$ & $2$ & Transport ($k=4$) and care ($k=5$) services (daily reset) \\
+Baseline values & $(v_1^0, \dots, v_5^0)$ & $1.5, 1.5, 2.0, 1.0, 1.0$ & Exogenous $t=0$ reference values for items $k=1,\dots,5$ \\
+Production / Need & $P_i, q_{i,k}$ & $10.0, 1.0$ & Daily output and essential consumption requirement \\
+Deprivation horizon & $z_{i,k}$ & $72$ hours & Hours of unmet essential need before death \\
+Hyperbolic urgency & $x_0, \alpha, \varepsilon, \rho$ & $0.05, 1.2, 0.5, 0.15$ & Bid escalation rate, curvature, regularizer, and relaxation \\
+EOD service decay & $H, \gamma, \underline{\delta}$ & $24, 1.5, 0.08$ & Daily hours, EOD decay curvature, and floor multiplier \\
+Local liquidity EMA & $\alpha_{\text{EMA}}$ & $0.25$ & Exponential moving average smoothing for $C_{j,m}(t)$ \\
+Network & $k_{\text{init}}, p, c$ & $4, 0.25, 4$ & Watts--Strogatz initial degree, rewiring, hourly contacts (referral cap 15) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =====================================================================
+\section{Experimental Design and Operational Metrics}
+\label{sec:design}
+% =====================================================================
+
+To isolate each ontological factor without confounding, we conduct a constrained six-cell factorial experiment comprising 300 simulations ($6$ structurally feasible treatments $\times 50$ matched random seeds, $N=30$ agents over $D=40$ days). Of the $2\times 2\times 2 = 8$ nominal combinations of third-party goods resalability (disabled vs.\ enabled), the end-of-day (EOD) service bargaining and valuation package (disabled vs.\ enabled), and the composite local-liquidity valuation and precautionary accumulation package (disabled vs.\ enabled), the two combinations in which goods resalability is disabled while local liquidity is enabled are structurally undefined because a non-resalable good cannot function as an indirect medium of exchange; excluding them yields a constrained six-cell design identifying the prespecified contrasts among structurally feasible configurations. Each treatment is labeled by a three-bit binary code $\texttt{F}b_1 b_2 b_3$ indicating whether resalability ($b_1 \in \{0,1\}$), the EOD service package ($b_2 \in \{0,1\}$), and the local-liquidity package ($b_3 \in \{0,1\}$) are disabled ($0$) or enabled ($1$): \texttt{F000}, \texttt{F010}, \texttt{F100}, \texttt{F110}, \texttt{F101}, and \texttt{F111}. An ex-post reference-price vector (transaction-weighted mean price when trades occur, otherwise the median live bid) is used solely for inventory-wealth accounting and diagnostic reporting; it is not broadcast to agents for bilateral bargaining or local-liquidity score updates.
+
+To address three critical methodological pitfalls in ABM evaluation, we introduce three sets of operational metrics:
+\begin{enumerate}
+    \item \textbf{Behavioral Liquidity Indicators:} Rather than equating an internal liquidity score with money, we track three behavioral indicators: (a) \emph{Non-Consumption Payment Acceptance Share} (NC-Acc., \%)---percentage of all trades where the seller accepted item $m$ despite having zero unmet consumption need for it; (b) \emph{Concentration Index} ($\text{HHI} = \sum_{m \in \mathcal{K}_G} s_m^2$, where $s_m$ is item $m$'s share of all non-consumption payments, reported as a descriptive indicator against the uniform 3-good benchmark $0.333$); and (c) \emph{Accepting Agents (\%)}---fraction of all agents accepting the dominant good without consumption need. Note that enabling the local-liquidity treatment evaluates the composite local-liquidity valuation and precautionary accumulation package defined in Section~\ref{sec:model}.
+    \item \textbf{Bounded Distributional and Mortality-Inclusive Metrics:} Let $\overline{W}_G$ and $\overline{W}_S$ denote the mean final mortality-inclusive wealth of the $18$ goods producers and $12$ service producers, respectively (since the $30$ agents are assigned evenly across the $5$ items, $6$ per item). Because the Gini coefficient is undefined when total wealth is zero and the per-capita Goods-to-Services wealth ratio ($\text{G/S} = \overline{W}_G / \overline{W}_S$) diverges when $\overline{W}_S = 0$, we compute Gini strictly on positive-wealth realizations (reporting valid sample size $n_{\text{pos}}$, and omitting summary distributional metrics as undefined, denoted ``---'', when $n_{\text{pos}} < 5$). Aggregate distributional concentration is measured via the true \emph{Aggregate Goods Wealth Share} $S_G = \frac{18\,\overline{W}_G}{18\,\overline{W}_G + 12\,\overline{W}_S} \in [0, 1]$ (where $S_G = 0.60$ corresponds to per-capita parity), alongside the \emph{Median} and \emph{Interquartile Range} ($\text{IQR}$, i.e., 75th minus 25th percentile) of the per-capita $\text{G/S}$ ratio across valid runs ($\overline{W}_S > 0$). Similarly, $\text{HHI}$ is undefined and omitted (``---'') when zero non-consumption payments occur.
+    \item \textbf{Planned Paired Contrasts:} Exploiting the 50 matched seeds, we evaluate five planned pairwise contrasts (\texttt{F100 vs F000}, \texttt{F110 vs F010}, \texttt{F101 vs F100}, \texttt{F111 vs F110}, \texttt{F111 vs F101}) on survival, non-consumption acceptance, and $S_G$ via two-sided paired Wilcoxon signed-rank tests (using automatic exact/asymptotic $p$-value selection in SciPy with a normal-approximation fallback), normal-approximation 95\% confidence intervals on the mean of paired differences ($\bar{d} \pm 1.96\,s_d/\sqrt{n}$, where $\bar{d}$ and $s_d$ are the sample mean and standard deviation across $n$ valid pairs), matched-pairs rank-biserial correlation ($r_{\text{rb}}$), and Holm--Bonferroni adjustment applied separately within each outcome family (survival, non-consumption acceptance, and $S_G$). Wealth-share inference is omitted (``---'') whenever fewer than 5 valid paired observations exist (\texttt{F000}, \texttt{F010}).
+\end{enumerate}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+% =====================================================================
+
+Table~\ref{tab:paper1_factorial} presents the complete 50-seed factorial results.
+
+\begin{table}[htbp]
+\centering
+\caption{Constrained 6-Cell Factorial Results ($N=30$, 40 days, 50 matched seeds per cell; 300 simulations total) under strictly local per-agent liquidity estimation. Gini and $S_G$ are computed strictly on positive-wealth realizations ($n_{\text{pos}}$).}
+\label{tab:paper1_factorial}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Treatment & Survival (\%) & $n_{\text{pos}}$ & $\text{Gini}_{\text{alive}}$ & $\text{Gini}_{\text{all}}$ & Agg.\ $S_G$ & G/S Med (IQR, $n$) & NC-Acc. & HHI & Agents (\%) \\
+\midrule
+\texttt{F000} (All disabled)          & $0.9 \pm 4.6$ & 2 & --- ($n=2$) & --- ($n=2$) & --- ($n=2$) & --- (0) & 0.0\% & --- & 0.0\% \\
+\texttt{F010} (EOD only)              & $0.2 \pm 1.4$ & 1 & --- ($n=1$) & --- ($n=1$) & --- ($n=1$) & --- (0) & 0.0\% & --- & 0.0\% \\
+\texttt{F100} (Resell only)           & $62.5 \pm 25.9$ & 46 & 0.657 & 0.769 & 0.949 & 15.49 (42.42, 44) & 13.4\% & 0.494 & 17.3\% \\
+\texttt{F110} (Resell + EOD)          & $64.1 \pm 15.7$ & 49 & 0.641 & 0.767 & 0.935 & 12.22 (19.49, 49) & 26.7\% & 0.409 & 40.8\% \\
+\texttt{F101} (Resell + Liquidity)    & $89.1 \pm 7.2$ & 50 & 0.528 & 0.578 & 0.756 & 2.12 (0.97, 50) & 46.1\% & 0.466 & 71.5\% \\
+\texttt{F111} (Resell + EOD + Liq.)   & $88.9 \pm 7.9$ & 50 & 0.516 & 0.569 & 0.848 & 3.66 (1.82, 50) & 46.0\% & 0.492 & 76.4\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Planned Paired Contrasts Across 50 Matched Seeds (Two-Sided Wilcoxon Signed-Rank Test, Matched-Pairs Rank-Biserial $r_{\text{rb}}$, 95\% CI, and Holm--Bonferroni Adjustment).}
+\label{tab:paper1_contrasts}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+Planned Contrast & Comparison & $\Delta$ Surv (95\% CI) & $r_{\text{rb}}$ & $p_{\text{Holm}}$ & $\Delta$ NC-Acc.\ (95\% CI) & $p_{\text{Holm}}$ & $\Delta S_G$ (95\% CI, $n$) & $p_{\text{Holm}}$ \\
+\midrule
+Resalability (No EOD)      & \texttt{F100} vs.\ \texttt{F000} & $+61.6 \pm 7.13$ pp & $+1.00$ & $<$0.001 & $+13.39 \pm 1.16$ pp & $<$0.001 & --- ($n=2$) & --- \\
+Resalability (With EOD)    & \texttt{F110} vs.\ \texttt{F010} & $+63.9 \pm 4.45$ pp & $+1.00$ & $<$0.001 & $+26.69 \pm 1.44$ pp & $<$0.001 & --- ($n=1$) & --- \\
+Local Money (No EOD)       & \texttt{F101} vs.\ \texttt{F100} & $+26.5 \pm 7.67$ pp & $+0.91$ & $<$0.001 & $+32.74 \pm 1.85$ pp & $<$0.001 & $-0.194 \pm 0.024$ (46) & $<$0.001 \\
+Local Money (With EOD)     & \texttt{F111} vs.\ \texttt{F110} & $+24.8 \pm 4.48$ pp & $+0.99$ & $<$0.001 & $+19.28 \pm 1.73$ pp & $<$0.001 & $-0.089 \pm 0.020$ (49) & $<$0.001 \\
+EOD Package (Under Money)  & \texttt{F111} vs.\ \texttt{F101} & $-0.2 \pm 2.21$ pp  & $+0.17$ & 0.365    & $-0.17 \pm 1.44$ pp  & 0.699    & $+0.092 \pm 0.019$ (50) & $<$0.001 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{H1: Pure Producer-Only Barter Collapses Under Matching Frictions}
+
+Without third-party goods resalability (\texttt{F000} and \texttt{F010}), the decentralized economy suffers near-total extinction: survival is just $0.9\% \pm 4.6\%$ (\texttt{F000}) and $0.2\% \pm 1.4\%$ (\texttt{F010}), with strictly $0.0\%$ non-consumption payment acceptance (Figure~\ref{fig:p1_surv_gini}A). On a sparse small-world network (mean degree $k=4$, \citealp{watts1998collective}), requiring direct double coincidence of wants within a 72-hour biological window triggers lethal supply bottlenecks.
+
+Enabling goods resalability alone (\texttt{F100}, \texttt{F110}) immediately breaks this extinction trap, lifting survival by more than $+61$ percentage points (pp) to $62.5\% \pm 25.9\%$ and $64.1\% \pm 15.7\%$ ($p_{\text{Holm}} < 0.001$). This strongly confirms \textbf{H1}: under the studied sparse-network and biological-deprivation model conditions, the physical resalability of material goods acts as a critical structural precondition for population survival.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../outputs/paper1_study/figures/fig1_factorial_survival_gini.png}
+    \caption{Factorial Campaign ($N=30$, 40 days, 50 matched seeds per cell): (A) Final population survival rate (Mean $\pm$ SD); (B) Survivorship bias comparison between conditional $\text{Gini}_{\text{alive}}$ and unconditional $\text{Gini}_{\text{all}}$ (deceased agents assigned zero wealth).}
+    \label{fig:p1_surv_gini}
+\end{figure}
+
+\subsection{H2: Ontological Asymmetry and the EOD Service Penalty}
+
+While resalability alone prevents extinction, \texttt{F100} and \texttt{F110} exhibit extreme structural inequality: goods producers capture $93.5\%$--$94.9\%$ of aggregate wealth (per-capita median G/S ratio $12.22\times$--$15.49\times$), with positive-wealth $\text{Gini}_{\text{all}} = 0.767$--$0.769$ versus $\text{Gini}_{\text{alive}} = 0.641$--$0.656$ (Figure~\ref{fig:p1_surv_gini}B).
+
+Most cleanly, the planned contrast \texttt{F111 vs.\ F101} isolates the \emph{EOD service bargaining and valuation package} under local liquidity (Table~\ref{tab:paper1_contrasts}): with no statistically detectable difference in survival ($-0.2 \pm 2.2$ pp, $p_{\text{Holm}} = 0.365$), enabling the EOD package raises Aggregate Goods Wealth Share ($S_G$) by $+0.092 \pm 0.020$ (from $75.6\%$ to $84.8\%$, $p_{\text{Holm}} < 0.001$) and lifts the per-capita median Goods-to-Services wealth ratio by $+72.6\%$ (from $2.12\times$ [IQR $0.97$] to $3.66\times$ [IQR $1.82$], $n=50/50$). This demonstrates a distributional penalty generated by the EOD service bargaining and valuation package (intraday ask decay, reduced seller bargaining weight, and elevated durable-reserve valuation) under local liquidity, providing conditional support for \textbf{H2}.
+
+\subsection{H3: Strictly Local Endogenous Liquidity and Non-Consumption Acceptance}
+
+Activating strictly local endogenous liquidity (\texttt{F101}, \texttt{F111}) produces the largest systemic stabilization (Tables~\ref{tab:paper1_factorial}--\ref{tab:paper1_contrasts}):
+\begin{itemize}
+    \item \textbf{Survival and Stability:} Survival rises by $+26.5 \pm 7.7$ pp without EOD (\texttt{F101}: $89.1\% \pm 7.2\%$, $p_{\text{Holm}} < 0.001$) and $+24.8 \pm 4.5$ pp with EOD (\texttt{F111}: $88.9\% \pm 7.9\%$, $p_{\text{Holm}} < 0.001$), slashing cross-seed standard deviation by $3.58\times$ without EOD ($25.9\% \to 7.2\%$) and $1.98\times$ with EOD ($15.7\% \to 7.9\%$).
+    \item \textbf{Non-Consumption Acceptance and Agent Reach:} Non-consumption payment acceptance rises by $+32.7 \pm 2.4$ pp (\texttt{F101 vs.\ F100}) and $+19.3 \pm 2.0$ pp (\texttt{F111 vs.\ F110}, both $p_{\text{Holm}} < 0.001$), reaching \textbf{46.0\%--46.1\% of all trades} with \textbf{71.5\%--76.4\% Agent Reach} (versus $17.3\%$ in \texttt{F100}), alongside descriptive payment concentration $\text{HHI} = 0.466$--$0.492$.
+    \item \textbf{Distributional Rebalancing:} Aggregate Goods Wealth Share ($S_G$) falls sharply by $-0.194 \pm 0.025$ (\texttt{F101 vs.\ F100}, $p_{\text{Holm}} < 0.001$) and $-0.089 \pm 0.020$ (\texttt{F111 vs.\ F110}, $p_{\text{Holm}} < 0.001$), reducing positive-wealth $\text{Gini}_{\text{all}}$ from $0.769$ to $0.578$ (\texttt{F100} $\to$ \texttt{F101}) and from $0.767$ to $0.569$ (\texttt{F110} $\to$ \texttt{F111}; Figure~\ref{fig:p1_mon_gs}).
+\end{itemize}
+
+\subsection{Additional Analysis: EOD \texorpdfstring{$\times$}{x} Local Liquidity Interaction and Joint Sensitivity}
+
+To formally test whether the distributional impact of the EOD service package depends on the presence of local liquidity, we conducted an additional exploratory difference-in-differences analysis (not originally listed among the five planned contrasts) across the common sample of 46 matched seeds with positive wealth in all four resalable cells (\texttt{F100}, \texttt{F110}, \texttt{F101}, \texttt{F111}). On this common 46-seed sample, without local liquidity (\texttt{F110 vs.\ F100}), the EOD package produces a negligible, statistically non-significant shift in $S_G$ ($\Delta S_G = -0.0147 \pm 0.0213$, $r_{\text{rb}} = -0.154$, $p = 0.365$, $n=46$), whereas under local liquidity (\texttt{F111 vs.\ F101}) it induces a $+0.0937 \pm 0.0206$ shift ($r_{\text{rb}} = +0.957$, $p < 0.001$, $n=46$; cf.\ $+0.092 \pm 0.019$ across all $n=50$ seeds in Table~\ref{tab:paper1_contrasts}). The paired difference-in-differences interaction is $\mathbf{+10.84}$ \textbf{percentage points} ($\Delta\Delta S_G = +0.1084 \pm 0.0276$, $n=46$, $r_{\text{rb}} = +0.906$, $p_{\text{raw}} < 10^{-6}$, Holm-adjusted across the three EOD-related tests $p_{\text{Holm}} < 10^{-6}$), confirming a genuine conditional interaction between EOD bargaining decay and local liquidity.
+
+To verify robustness beyond the baseline parameterization, Table~\ref{tab:paper1_sensitivity} summarizes a 140-run sensitivity grid (10 matched seeds per cell across \texttt{F101} and \texttt{F111}; per-seed observations are provided in the replication archive). The grid varies joint network connectivity and referral-cap settings (pairing initial degree $k_{\text{init}} \in \{2, 4, 8\}$ with dynamic referral degree caps of $12, 15, 24$, respectively), deprivation horizon ($z_{i,k} \in \{48, 72, 96\}$ hours), and hoarder share ($\pi_H \in \{0\%, 20\%, 40\%\}$). Because network density and the referral cap co-vary, the network rows reflect joint connectivity--referral sensitivity rather than the isolated effect of initial degree alone. Across all seven configurations, non-consumption acceptance remains in $41.6\%$--$49.6\%$ and the EOD distributional shift $\Delta S_G$ remains consistently positive ($+5.1$ to $+15.7$ pp), including $+15.7$ pp even with $0\%$ hoarders.
+
+\begin{table}[htbp]
+\centering
+\caption{Joint Network Connectivity--Referral and Parametric Sensitivity Analysis Across 10 Matched Seeds per Configuration (\texttt{F101} vs.\ \texttt{F111}).}
+\label{tab:paper1_sensitivity}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Configuration & Survival (\texttt{F101}/\texttt{F111}) & NC-Acc.\ (\texttt{F101}/\texttt{F111}) & $S_G$ (\texttt{F101} $\to$ \texttt{F111}) & $\Delta S_G$ (EOD) \\
+\midrule
+Baseline ($k_{\text{init}}=4, \text{cap}=15, z_{i,k}=72\text{h}, \pi_H=20\%$) & 87.3\% / 79.0\% & 44.5\% / 44.8\% & $0.736 \to 0.851$ & $+0.115$ \\
+Sparse Net ($k_{\text{init}}=2, \text{cap}=12$) & 78.0\% / 83.7\% & 45.5\% / 47.6\% & $0.759 \to 0.849$ & $+0.091$ \\
+Dense Net ($k_{\text{init}}=8, \text{cap}=24$) & 90.3\% / 87.0\% & 45.9\% / 47.0\% & $0.780 \to 0.864$ & $+0.084$ \\
+Short Horizon ($z_{i,k}=48\text{h}$) & 85.0\% / 76.7\% & 46.6\% / 44.4\% & $0.746 \to 0.834$ & $+0.088$ \\
+Long Horizon ($z_{i,k}=96\text{h}$) & 88.7\% / 89.0\% & 42.8\% / 42.1\% & $0.797 \to 0.848$ & $+0.051$ \\
+No Hoarders ($\pi_H=0\%$) & 82.7\% / 77.3\% & 49.3\% / 49.6\% & $0.654 \to 0.811$ & $+0.157$ \\
+High Hoarders ($\pi_H=40\%$) & 88.7\% / 87.3\% & 41.6\% / 45.3\% & $0.821 \to 0.874$ & $+0.053$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../outputs/paper1_study/figures/fig2_monetary_emergence_gs_ratio.png}
+    \caption{Local liquidity emergence and distributional impact (50 matched seeds): (A) Non-consumption payment acceptance share (\%) and descriptive concentration index ($\text{HHI}$, dashed line shows uniform 3-good benchmark $0.333$; undefined when zero non-consumption payments occur); (B) Aggregate Goods Wealth Share $S_G$ across resalable regimes, with dashed line at per-capita parity $S_G = 0.60$, highlighting the $+9.2$ pp distributional shift under the EOD service package.}
+    \label{fig:p1_mon_gs}
+\end{figure}
+
+% =====================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+% =====================================================================
+
+Our factorial decomposition resolves a key ambiguity in computational monetary economics: the wealth chasm between goods and service producers is not a monolithic artifact of perishability, but the joint product of three interacting mechanisms. First, \emph{resalability} is required for decentralized survival (H1), yet without generalized liquidity it generates extreme wealth polarization ($S_G = 93.5\%$--$94.9\%$). Second, the composite \emph{local-liquidity valuation and precautionary accumulation package} transforms durable goods into an effective exchange bridge that benefits service producers disproportionately, lowering $S_G$ by $-19.4$ pp without EOD and $-8.9$ pp with EOD (H3)---consistent with search-theoretic and decentralized-exchange accounts of emergent liquidity \citep{kiyotaki1989money,howitt2000emergence,gintis2006emergence,gintis2007dynamics}. Because this module combines a $0.45$ base durable-reserve floor, local EMA liquidity valuation, and precautionary accumulation ($+0.25\,C_{i,k}\,d_k$), and does not yet track multi-hop $A \to B \to C$ re-spending chains explicitly, we frame the observed phenomenon as \emph{local liquidity} rather than complete commodity-money circulation, leaving sub-mechanism ablations to future work. Third, and most notably, the \emph{EOD service bargaining and valuation package} exhibits a \textbf{conditional interaction with local liquidity} ($\Delta\Delta S_G = +10.84$ pp, $p_{\text{Holm}} < 10^{-6}$): without local liquidity (\texttt{F110 vs.\ F100}), its distributional effect is statistically indistinguishable from zero ($\Delta S_G = -0.015$, $p = 0.365$), whereas under local liquidity (\texttt{F111 vs.\ F101}) it imposes a sharp $+9.2$ pp shift in aggregate wealth toward goods producers ($+72.6\%$ in per-capita median G/S ratio, $p_{\text{Holm}} < 0.001$) with no statistically detectable difference in survival (H2).
+
+Methodologically, our results underscore three best practices for ACE research \citep{axelrod1997advancing,arthur2006out,caiani2016agent}: (i) removing global price broadcasts is essential to claim genuine decentralization; (ii) reporting both $\text{Gini}_{\text{alive}}$ and $\text{Gini}_{\text{all}}$ prevents mortality-driven survivorship bias from understating inequality by over $0.10$ Gini points in unmonetized resalable regimes ($+0.112$ to $+0.126$ in \texttt{F100}/\texttt{F110}) and by roughly $0.05$ Gini points under local liquidity (\texttt{F101}/\texttt{F111}); and (iii) omitting undefined concentration indices ($\text{HHI}$) and tiny-sample cells ($n_{\text{pos}} < 5$) avoids spurious precision. Note also that while the initial Watts--Strogatz network has mean degree $k_{\text{init}} = 4$, word-of-mouth referrals dynamically expand effective neighborhood degree up to $15$ links.
+
+Several limitations define the scope of this work. First, our 40-day horizon captures short-run survival, liquidity emergence, and bargaining dynamics rather than long-run historical monetary evolution or economic growth. Second, we abstract from bilateral credit (IOUs), which could offer an alternative non-material liquidity instrument for service producers. Third, institutional stabilizers (mutual aid, progressive taxation, and endogenous rebellion) are deliberately omitted here and analyzed in a companion study on macro-scale institutional resilience.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =====================================================================
+
+We presented an ODD-documented, strictly decentralized agent-based model demonstrating how the ontological asymmetry between material goods and immaterial services governs survival, local liquidity emergence, and wealth inequality under biological survival constraints. Across 300 controlled factorial simulations (50 matched seeds), we showed that pure producer-only barter collapses ($<1\%$ survival), goods resalability rescues survival at the cost of extreme wealth concentration ($S_G = 93.5\%$--$94.9\%$), and our composite local-liquidity valuation and accumulation package raises non-consumption payment acceptance to $46.0\%$--$46.1\%$ of trades while improving both survival ($88.9\%$--$89.1\%$) and distributional balance---while the EOD service bargaining and valuation package imposes a conditional $+9.2$ percentage point shift in aggregate wealth toward goods producers ($+10.84$ pp diff-in-diff interaction).
+
+\paragraph{Code and Data Availability.}
+All core model mechanisms are verified by an automated 12-test unit suite (12/12 passing). The simulation code, pinned dependency specification, raw experimental datasets (300 factorial runs and 140 sensitivity runs), statistical summaries, and figure-generation scripts are available for peer review and will be archived in a public repository (e.g., CoMSES Net or Zenodo) upon acceptance for publication.
+
+% =====================================================================
+\appendix
+\section{Additional Fixed Behavioural and Market Parameters}
+\label{app:fixed_params}
+% =====================================================================
+
+Table~\ref{tab:fixed_params} lists all behavioural, reputational, and market-microstructure parameters held constant across every cell of the constrained factorial design.
+
+\begin{table}[htbp]
+\centering
+\caption{Additional Fixed Behavioural and Market Parameters Held Constant Across All Treatments.}
+\label{tab:fixed_params}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llr}
+\toprule
+\textbf{Mechanism} & \textbf{Parameter / Rule} & \textbf{Fixed Value} \\
+\midrule
+Reputation \& trust & Gouging penalty / recovery thresholds & $\ge 1.8$ ($-0.35$); $\le 1.15$ ($+0.03$); none in $(1.15, 1.8)$; $+0.03$/day \\
+Reputation boycott & Peace-time seller boycott threshold & $T_{ij} < 0.35$ (disabled in crisis) \\
+Word-of-mouth referrals & Max links per query / supplier memory / degree cap & $2$ links / $6$ suppliers / $15$ neighbors (baseline) \\
+Scarcity predation & Crisis predation markup factor & $1.5$ ($m_{\text{pred}} = 3.25$ hoarder, $1.375$ standard) \\
+Hoarder behaviour & Peace-time withholding / target / markup $\mu_j$ & $m_{\text{withhold}} = 1 + 0.75\max(0.3,\mu_j) = 1.75$ ($I_{j,k} \le 3.5\,q_{j,k}$); $\mu_j = 1.0$ \\
+Agent composition & Intermediary share in main study & $0\%$ (only producers and hoarders) \\
+Local-liquidity module & Liquidity sensitivity / maximum bid cap & $0.85$ / $500\,v_k^0$ \\
+Market microstructure & Max trades per agent per hour / integer rounding & $8$ trades/hour / integer quantities ($\pm 5\%$ tolerance) \\
+Biological crisis & Remaining deprivation ratio threshold & $(z_{i,k} - \Delta t_{i,k})/z_{i,k} \le 0.35$ \\
+Price adaptation & Ask-price median weight / bid relaxation rate $\rho$ & $0.15$ / $0.15$ per hour \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem[Arthur(2006)]{arthur2006out}
+Arthur, W.~B. (2006).
+Out-of-equilibrium economics and agent-based modeling.
+In L.~Tesfatsion \& K.~L.~Judd (Eds.), \textit{Handbook of Computational Economics} (Vol.~2, pp.~1551--1564). Elsevier.
+
+\bibitem[Axelrod(1997)]{axelrod1997advancing}
+Axelrod, R. (1997).
+Advancing the art of simulation in the social sciences.
+In R.~Conte, R.~Hegselmann, \& P.~Terna (Eds.), \textit{Simulating Social Phenomena} (pp.~21--40). Springer.
+
+\bibitem[Caiani et al.(2016)]{caiani2016agent}
+Caiani, A., Godin, A., Caverzasi, E., Gallegati, M., Kinsella, S., \& Stiglitz, J.~E. (2016).
+Agent based-stock flow consistent macroeconomics: Towards a benchmark model.
+\textit{Journal of Economic Dynamics and Control}, 69, 375--408.
+
+\bibitem[Delli Gatti et al.(2010)]{delli2010complexity}
+Delli Gatti, D., Gaffeo, E., \& Gallegati, M. (2010).
+Complex agent-based macroeconomics: A manifesto for a new paradigm.
+\textit{Journal of Economic Interaction and Coordination}, 5(2), 111--135.
+
+\bibitem[Duffy(2001)]{duffy2001learning}
+Duffy, J. (2001).
+Learning to speculate: Experiments with artificial and real agents.
+\textit{Journal of Economic Dynamics and Control}, 25(3--4), 295--319.
+
+\bibitem[Epstein and Axtell(1996)]{epstein1996growing}
+Epstein, J.~M., \& Axtell, R. (1996).
+\textit{Growing Artificial Societies: Social Science from the Bottom Up}.
+Brookings Institution Press / MIT Press.
+
+\bibitem[Fagiolo and Roventini(2017)]{fagiolo2017macroeconomic}
+Fagiolo, G., \& Roventini, A. (2017).
+Macroeconomic policy in DSGE and agent-based models redux: New developments and challenges ahead.
+\textit{Journal of Artificial Societies and Social Simulation}, 20(1), 1.
+
+\bibitem[Gintis(2006)]{gintis2006emergence}
+Gintis, H. (2006).
+The emergence of a price system from decentralized bilateral exchange.
+\textit{B.E. Journal of Theoretical Economics}, 6(1), 1--15.
+
+\bibitem[Gintis(2007)]{gintis2007dynamics}
+Gintis, H. (2007).
+The dynamics of general equilibrium.
+\textit{The Economic Journal}, 117(523), 1280--1309.
+
+\bibitem[Grimm et al.(2020)]{grimm2020odd}
+Grimm, V., Railsback, S.~F., Vincenot, C.~E., Berger, U., Gallagher, C., DeAngelis, D.~L., Edmonds, B., Ge, J., Giske, J., Groeneveld, J., Johnston, A.~S.~A., Milles, A., Nabe-Nielsen, J., Polhill, J.~G., Radchuk, V., Rohw{\"a}der, M.-S., Stillman, R.~A., Thiele, J.~C., \& Ayll{\'o}n, D. (2020).
+The ODD protocol for describing agent-based and other simulation models: A second update to improve clarity, replication, and structural realism.
+\textit{Journal of Artificial Societies and Social Simulation}, 23(2), 7.
+
+\bibitem[Howitt and Clower(2000)]{howitt2000emergence}
+Howitt, P., \& Clower, R. (2000).
+The emergence of economic organization.
+\textit{Journal of Economic Behavior \& Organization}, 41(1), 55--84.
+
+\bibitem[Jones(1976)]{jones1976origin}
+Jones, R.~A. (1976).
+The origin and development of media of exchange.
+\textit{Journal of Political Economy}, 84(4), 757--775.
+
+\bibitem[Kiyotaki and Wright(1989)]{kiyotaki1989money}
+Kiyotaki, N., \& Wright, R. (1989).
+On money as a medium of exchange.
+\textit{Journal of Political Economy}, 97(4), 927--954.
+
+\bibitem[Kiyotaki and Wright(1993)]{kiyotaki1993search}
+Kiyotaki, N., \& Wright, R. (1993).
+A search-theoretic approach to monetary economics.
+\textit{American Economic Review}, 83(1), 63--77.
+
+\bibitem[Marimon et al.(1990)]{marimon1990money}
+Marimon, R., McGrattan, E., \& Sargent, T.~J. (1990).
+Money as a medium of exchange in an economy with artificially intelligent agents.
+\textit{Journal of Economic Dynamics and Control}, 14(2), 329--373.
+
+\bibitem[Menger(1892)]{menger1892origin}
+Menger, C. (1892).
+On the origin of money.
+\textit{The Economic Journal}, 2(6), 239--255.
+
+\bibitem[Tesfatsion(2006)]{tesfatsion2006handbook}
+Tesfatsion, L. (2006).
+Agent-based computational economics: A constructive approach to economic theory.
+In L.~Tesfatsion \& K.~L.~Judd (Eds.), \textit{Handbook of Computational Economics} (Vol.~2, pp.~831--880). Elsevier.
+
+\bibitem[Wallace(1998)]{wallace1998dictum}
+Wallace, N. (1998).
+A dictum for monetary theory.
+\textit{Federal Reserve Bank of Minneapolis Quarterly Review}, 22(1), 20--26.
+
+\bibitem[Watts and Strogatz(1998)]{watts1998collective}
+Watts, D.~J., \& Strogatz, S.~H. (1998).
+Collective dynamics of `small-world' networks.
+\textit{Nature}, 393(6684), 440--442.
+
+\end{thebibliography}
+
+\end{document}

@@ -224,6 +224,7 @@ class TradeRecord:
     buyer_crisis: bool
     gouging_ratio: float
     is_indirect_resale: bool
+    seller_satiated_on_payment: bool = False
 
 
 @dataclass

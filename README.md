@@ -41,7 +41,7 @@ Simulatore economico multi-agente completamente parametrico, progettato per scal
 pip install -r requirements.txt
 ```
 
-Dipendenze principali: `numpy>=1.26.0`, `Pillow>=10.0.0`.
+Dipendenze principali fissate in `requirements.txt`: `numpy==2.2.6`, `scipy==1.14.1`, `Pillow==11.1.0`.
 
 ---
 
@@ -94,3 +94,27 @@ Per ogni esecuzione in `outputs/<nome_scenario>/`:
 L'esportazione MATLAB genera due script pronti all'uso piu tutte le matrici CSV in `matlab/sim_data/`:
 1. `load_and_plot_sim.m`: importa tutti i risultati della simulazione Python in una `struct` MATLAB e crea grafici multi-pannello e heatmap di fiducia.
 2. `run_abm_model.m`: modello ABM parametrico standalone in MATLAB inizializzato con i parametri correnti (per eseguire sweep parametrici o analisi direttamente in MATLAB/Octave).
+
+---
+
+## Paper 1 — Riproducibilità End-to-End (`outputs/paper1_study/`)
+
+Per riprodurre integralmente la campagna sperimentale del Paper 1 (300 simulazioni fattoriali: 6 celle × 50 seed, più 140 simulazioni di sensibilità parametrica), eseguire nell'ordine:
+
+```bash
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python run_paper1_experiments.py   # esegue le 300 simulazioni e richiama automaticamente il ricalcolo statistico
+python plot_paper1_figures.py
+python run_paper1_sensitivity.py
+```
+
+*(Per ricalcolare esclusivamente statistiche, contrasti e tabelle Markdown da `factorial_raw.csv` senza rilanciare le 300 simulazioni, eseguire `python recompute_paper1_stats.py`.)*
+
+Output generati in `outputs/paper1_study/`:
+- `factorial_raw.csv`: risultati per singolo seed (300 righe).
+- `factorial_summary.csv`, `planned_contrasts.csv`, `exploratory_interactions.csv`: statistiche aggregate, contrasti appaiati (Wilcoxon tramite `scipy.stats.wilcoxon` in modalità automatica con fallback normale, rank-biserial `r_rb`, correzione Holm-Bonferroni) e test esplorativo di interazione `EOD × Local Liquidity`.
+- `paper1_tables.md`: tabelle Markdown sincronizzate con i CSV.
+- `figures/fig1_factorial_survival_gini.png`, `figures/fig2_monetary_emergence_gs_ratio.png`: figure 300-DPI pronte per la pubblicazione.
+- `sensitivity_raw.csv` e `sensitivity_summary.csv`: dati grezzi per seed e riepilogo della griglia di sensibilità su grado di rete, orizzonte di privazione e quota di hoarder.
+- `paper/manuscript_paper1.tex` e `paper/paper1_overleaf_bundle.zip`: manoscritto LaTeX e pacchetto Overleaf pronti per la compilazione.

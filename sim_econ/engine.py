@@ -54,6 +54,7 @@ class SimulationEngine:
         self.network = SocialNetwork(self.num_agents, config, self.rng)
         self.states: List[AgentState] = self._init_states()
         self.commodity_money_scores = np.zeros(self.num_items, dtype=float)
+        self.local_money_scores = np.zeros((self.num_agents, self.num_items), dtype=float)
 
         # Accumulatore per produzione distribuita nelle ore (evita errori di arrotondamento discreto)
         self._prod_remainder = np.zeros(self.num_agents, dtype=float)
@@ -186,8 +187,8 @@ class SimulationEngine:
                         max_nbr_bid = max(float(self.states[n_id].bid_values[iid]) for n_id in nbrs)
                         if max_nbr_bid >= it.base_value * 1.25:
                             target = max(target, 3.0 * req)
-                if self.config.enable_commodity_money and self.commodity_money_scores[iid] > 0.15:
-                    target = max(target, (1.0 + 2.0 * self.commodity_money_scores[iid]) * req)
+                if self.config.enable_commodity_money and self.local_money_scores[st.spec.agent_id, iid] > 0.15:
+                    target = max(target, (1.0 + 2.0 * self.local_money_scores[st.spec.agent_id, iid]) * req)
                 extra = target - st.inventory[iid]
                 if extra >= (1.0 if not self.config.allow_fractional_quantities else 0.1):
                     result.append((iid, extra))
@@ -202,6 +203,8 @@ class SimulationEngine:
         hours_left_in_day: int,
         demand_counts: np.ndarray,
         resale_volumes: np.ndarray,
+        agent_demand: np.ndarray,
+        agent_resale: np.ndarray,
         traded_prices_sum: np.ndarray,
         traded_qty_sum: np.ndarray,
     ) -> int:
@@ -227,6 +230,7 @@ class SimulationEngine:
                 req_k = buyer.spec.consumption_qty.get(kid, 0.0)
                 if req_k > 0.0:
                     demand_counts[kid] += 1.0
+                    agent_demand[buyer_id, kid] += 1.0
 
                 z_k = buyer.spec.max_deprivation_hours.get(kid, math.inf)
                 dt_k = float(buyer.deprivation_hours[kid])
@@ -270,12 +274,13 @@ class SimulationEngine:
                             hours_left_in_day=hours_left_in_day,
                             trust_buyer_to_seller=float(self.network.trust[buyer_id, seller_id]),
                             config=self.config,
-                            commodity_money_scores=self.commodity_money_scores,
+                            commodity_money_scores=self.local_money_scores[seller_id],
                         )
                         if outcome is None:
                             continue
 
                         q_k, q_m, buyer_crisis, gouging_ratio = outcome
+                        seller_satiated_on_pay = (remaining_period_need(seller, mid) - seller.inventory[mid]) <= 1e-9
                         # Esegue trasferimento FIFO (preserva l'eta residua dei lotti per i beni deperibili)
                         seller.transfer_fifo_to(buyer, kid, q_k)
                         buyer.transfer_fifo_to(seller, mid, q_m)
@@ -284,6 +289,10 @@ class SimulationEngine:
                         if is_indirect:
                             resale_volumes[kid] += q_k
                             resale_volumes[mid] += q_m
+                            agent_resale[buyer_id, kid] += q_k
+                            agent_resale[seller_id, kid] += q_k
+                            agent_resale[buyer_id, mid] += q_m
+                            agent_resale[seller_id, mid] += q_m
 
                         # Aggiorna statistiche e reputazione
                         buyer.total_trades_count += 1
@@ -314,6 +323,7 @@ class SimulationEngine:
                                 buyer_crisis=buyer_crisis,
                                 gouging_ratio=gouging_ratio,
                                 is_indirect_resale=is_indirect,
+                                seller_satiated_on_payment=seller_satiated_on_pay,
                             )
                         )
                         trades_this_step += 1
@@ -337,7 +347,7 @@ class SimulationEngine:
                     st.urgency_rates[iid] = 0.0
                     st.deprivation_hours[iid] = 0.0
                     st.desire_levels[iid] = compute_desire_level(
-                        st, it, self.config, float(self.commodity_money_scores[iid])
+                        st, it, self.config, float(self.local_money_scores[st.spec.agent_id, iid])
                     )
                     continue
 
@@ -385,7 +395,7 @@ class SimulationEngine:
 
                 if st.alive:
                     st.desire_levels[iid] = compute_desire_level(
-                        st, it, self.config, float(self.commodity_money_scores[iid])
+                        st, it, self.config, float(self.local_money_scores[st.spec.agent_id, iid])
                     )
 
     def _period_consumption_and_eod(self, step: int, day: int, hour_in_day: int, ref_prices: np.ndarray) -> None:
@@ -492,6 +502,8 @@ class SimulationEngine:
 
             demand_counts = np.zeros(self.num_items, dtype=float)
             resale_volumes = np.zeros(self.num_items, dtype=float)
+            agent_demand = np.zeros((self.num_agents, self.num_items), dtype=float)
+            agent_resale = np.zeros((self.num_agents, self.num_items), dtype=float)
             traded_prices_sum = np.zeros(self.num_items, dtype=float)
             traded_qty_sum = np.zeros(self.num_items, dtype=float)
 
@@ -509,6 +521,8 @@ class SimulationEngine:
                 hours_left_in_day=hours_left,
                 demand_counts=demand_counts,
                 resale_volumes=resale_volumes,
+                agent_demand=agent_demand,
+                agent_resale=agent_resale,
                 traded_prices_sum=traded_prices_sum,
                 traded_qty_sum=traded_qty_sum,
             )
@@ -517,11 +531,30 @@ class SimulationEngine:
             if self.config.enable_altruism:
                 self._altruism_step()
 
-            # 4. Aggiornamento moneta-merce endogena
+            # 4. Aggiornamento moneta-merce endogena (globale solo in central_market, altrimenti strettamente locale)
             if self.config.enable_commodity_money:
-                self.commodity_money_scores = update_commodity_money_scores(
-                    self.commodity_money_scores, demand_counts, resale_volumes, self.items, self.config
-                )
+                if self.config.central_market:
+                    self.commodity_money_scores = update_commodity_money_scores(
+                        self.commodity_money_scores, demand_counts, resale_volumes, self.items, self.config
+                    )
+                    self.local_money_scores[:] = self.commodity_money_scores
+                else:
+                    alive_mask_m = np.array([s.alive for s in self.states], dtype=bool)
+                    for st in self.states:
+                        if not st.alive:
+                            continue
+                        aid = st.spec.agent_id
+                        nbrs = self.network.get_neighbors(aid, alive_mask_m)
+                        loc_d = agent_demand[aid].copy()
+                        loc_r = agent_resale[aid].copy()
+                        for nid in nbrs:
+                            loc_d += agent_demand[nid]
+                            loc_r += agent_resale[nid]
+                        self.local_money_scores[aid] = update_commodity_money_scores(
+                            self.local_money_scores[aid], loc_d, loc_r, self.items, self.config
+                        )
+                    if np.any(alive_mask_m):
+                        self.commodity_money_scores = np.mean(self.local_money_scores[alive_mask_m], axis=0)
 
             # 4b. Calcolo stress (necessita + disparita ricchezza) ed eventuale ribellione / espropriazione
             n_rebellions = self._update_stress_and_rebellion(step, day, hour, last_ref_prices)
@@ -540,9 +573,19 @@ class SimulationEngine:
                         ref_prices[iid] = float(np.median(alive_bids))
             last_ref_prices = ref_prices.copy()
             if self.config.enable_ask_price_adaptation:
-                for st in self.states:
-                    if st.alive:
-                        st.ask_values = 0.85 * st.ask_values + 0.15 * ref_prices
+                if self.config.central_market:
+                    for st in self.states:
+                        if st.alive:
+                            st.ask_values = 0.85 * st.ask_values + 0.15 * ref_prices
+                else:
+                    alive_mask_local = np.array([s.alive for s in self.states], dtype=bool)
+                    for st in self.states:
+                        if not st.alive:
+                            continue
+                        nbrs = self.network.get_neighbors(st.spec.agent_id, alive_mask_local)
+                        if nbrs:
+                            local_ref = np.median([self.states[n_id].bid_values for n_id in nbrs], axis=0)
+                            st.ask_values = 0.85 * st.ask_values + 0.15 * local_ref
 
             # 7. Riconversione produttiva
             reconv_events = step_reconversion(step, self.states, self.items, self.network, self.config)

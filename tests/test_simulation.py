@@ -291,6 +291,78 @@ class TestEconomicSimulator(unittest.TestCase):
         hist_pac = SimulationEngine(cfg_pac).run()
         self.assertEqual(hist_pac.total_rebellions, 0)
 
+    def test_undefined_gini_and_hhi_return_nan(self) -> None:
+        from sim_econ.metrics import compute_gini, summarize_history
+
+        self.assertTrue(math.isnan(compute_gini(np.array([]))))
+        self.assertTrue(math.isnan(compute_gini(np.array([0.0, 0.0, 0.0]))))
+        self.assertAlmostEqual(compute_gini(np.array([10.0, 10.0])), 0.0, places=9)
+
+        # Stationary 1:1 barter has zero non-consumption payments -> HHI must be NaN
+        cfg = SimulationConfig(
+            name="nan_hhi_check",
+            num_days=2,
+            central_market=True,
+            enable_reconversion=False,
+            enable_learning=False,
+            items=[
+                ItemSpec(0, "Bene_A", ItemType.GOOD, shelf_life_days=math.inf, base_value=1.0, essential=True),
+                ItemSpec(1, "Bene_B", ItemType.GOOD, shelf_life_days=math.inf, base_value=1.0, essential=True),
+            ],
+            agents=[
+                AgentSpec(0, "P0", 0, 2.0, initial_inventory={0: 2.0, 1: 1.0}, consumption_qty={0: 1.0, 1: 1.0}, consumption_period_hours={0: 24, 1: 24}),
+                AgentSpec(1, "P1", 1, 2.0, initial_inventory={0: 1.0, 1: 2.0}, consumption_qty={0: 1.0, 1: 1.0}, consumption_period_hours={0: 24, 1: 24}),
+            ],
+        )
+        sm = summarize_history(SimulationEngine(cfg).run())
+        self.assertEqual(sm["monetary_acceptance_trades"], 0)
+        self.assertTrue(math.isnan(sm["monetary_hhi"]))
+        self.assertTrue(math.isnan(sm["monetary_persistence_pct"]))
+
+    def test_monetary_persistence_no_lookahead_bias(self) -> None:
+        from sim_econ.metrics import summarize_history
+        from sim_econ.models import SimulationHistory, TradeRecord
+
+        n_steps = 48  # 2 days -> half_day = 1
+        hist = SimulationHistory(
+            steps=np.arange(n_steps),
+            days=np.array([s // 24 for s in range(n_steps)]),
+            hours=np.array([s % 24 for s in range(n_steps)]),
+            item_names=["GoodA", "GoodB"],
+            item_types=["good", "good"],
+            agent_names=["A0", "A1"],
+            available_inventory=np.zeros((n_steps, 2, 2)),
+            accumulated_surplus=np.zeros((n_steps, 2, 2)),
+            desire_level=np.zeros((n_steps, 2, 2)),
+            bid_values=np.ones((n_steps, 2, 2)),
+            urgency_rate=np.zeros((n_steps, 2, 2)),
+            deprivation_hours=np.zeros((n_steps, 2, 2)),
+            total_available_by_item=np.zeros((n_steps, 2)),
+            total_accumulated_by_item=np.zeros((n_steps, 2)),
+            mean_desire_by_item=np.zeros((n_steps, 2)),
+            max_desire_by_item=np.zeros((n_steps, 2)),
+            mean_price_index_by_item=np.ones((n_steps, 2)),
+            commodity_money_score=np.zeros((n_steps, 2)),
+            active_producers_by_item=np.ones((n_steps, 2), dtype=int),
+            alive_mask=np.ones((n_steps, 2), dtype=bool),
+            agent_wealth_value=np.ones((n_steps, 2)),
+            agent_strategy_code=np.zeros((n_steps, 2), dtype=int),
+            agent_produced_item=np.array([[0, 1]] * n_steps, dtype=int),
+            alive_count=np.full(n_steps, 2, dtype=int),
+            trades_per_step=np.zeros(n_steps, dtype=int),
+            gini_wealth=np.zeros(n_steps),
+            trades=[
+                # First half (day 0): GoodA (item 0) dominates
+                TradeRecord(step=1, day=0, hour=1, buyer_id=0, seller_id=1, item_bought=1, qty_bought=1.0, item_paid=0, qty_paid=1.0, exchange_ratio=1.0, buyer_crisis=False, gouging_ratio=1.0, is_indirect_resale=False, seller_satiated_on_payment=True),
+                # Second half (day 1): GoodB (item 1) dominates with 2 trades -> overall dominant is GoodB, but first-half dominant GoodA has 0% persistence
+                TradeRecord(step=25, day=1, hour=1, buyer_id=0, seller_id=1, item_bought=0, qty_bought=1.0, item_paid=1, qty_paid=1.0, exchange_ratio=1.0, buyer_crisis=False, gouging_ratio=1.0, is_indirect_resale=False, seller_satiated_on_payment=True),
+                TradeRecord(step=26, day=1, hour=2, buyer_id=0, seller_id=1, item_bought=0, qty_bought=1.0, item_paid=1, qty_paid=1.0, exchange_ratio=1.0, buyer_crisis=False, gouging_ratio=1.0, is_indirect_resale=False, seller_satiated_on_payment=True),
+            ],
+        )
+        sm = summarize_history(hist)
+        self.assertEqual(sm["monetary_dominant_good"], "GoodB")
+        self.assertAlmostEqual(sm["monetary_persistence_pct"], 0.0, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,11 +13,11 @@ def compute_gini(values: np.ndarray) -> float:
     arr = np.asarray(values, dtype=float)
     arr = arr[np.isfinite(arr)]
     if arr.size == 0:
-        return 0.0
+        return float("nan")
     arr = np.maximum(0.0, arr)
     total = float(np.sum(arr))
     if total <= 1e-12:
-        return 0.0
+        return float("nan")
     sorted_arr = np.sort(arr)
     n = sorted_arr.size
     index = np.arange(1, n + 1, dtype=float)
@@ -48,9 +48,50 @@ def summarize_history(history: SimulationHistory) -> Dict[str, Any]:
     indirect_trades = sum(1 for tr in history.trades if tr.is_indirect_resale)
     crisis_trades = sum(1 for tr in history.trades if tr.buyer_crisis)
 
+    # Metriche rigorose di emergenza monetaria (accettazione come mezzo di scambio senza bisogno di consumo)
+    mon_counts = np.zeros(n_items, dtype=float)
+    first_half_counts = np.zeros(n_items, dtype=float)
+    mon_acceptors_by_item = [set() for _ in range(n_items)]
+    total_days = int(history.days[-1]) + 1 if n_steps > 0 else 0
+    half_day = total_days // 2
+    daily_mon_counts: Dict[int, np.ndarray] = {}
+    for tr in history.trades:
+        if tr.seller_satiated_on_payment and 0 <= tr.item_paid < n_items:
+            mon_counts[tr.item_paid] += 1.0
+            mon_acceptors_by_item[tr.item_paid].add(tr.seller_id)
+            if tr.day < half_day:
+                first_half_counts[tr.item_paid] += 1.0
+            else:
+                if tr.day not in daily_mon_counts:
+                    daily_mon_counts[tr.day] = np.zeros(n_items, dtype=float)
+                daily_mon_counts[tr.day][tr.item_paid] += 1.0
+    mon_total = float(np.sum(mon_counts))
+    mon_share = mon_total / max(1, len(history.trades))
+    if mon_total > 0:
+        shares = mon_counts / mon_total
+        mon_hhi = float(np.sum(shares ** 2))
+        best_mon_idx = int(np.argmax(mon_counts))
+        mon_dom_good = history.item_names[best_mon_idx]
+        mon_dom_share = float(shares[best_mon_idx])
+        mon_accepting_agents_pct = 100.0 * len(mon_acceptors_by_item[best_mon_idx]) / max(1, n_agents)
+        # Identify dominant good strictly from first half to avoid look-ahead bias
+        if float(np.sum(first_half_counts)) > 0 and daily_mon_counts:
+            first_half_dom_idx = int(np.argmax(first_half_counts))
+            wins = sum(1 for arr in daily_mon_counts.values() if int(np.argmax(arr)) == first_half_dom_idx)
+            mon_persistence_pct = 100.0 * wins / max(1, total_days - half_day)
+        else:
+            mon_persistence_pct = float("nan")
+    else:
+        mon_hhi = float("nan")
+        mon_dom_good = None
+        mon_dom_share = 0.0
+        mon_accepting_agents_pct = 0.0
+        mon_persistence_pct = float("nan")
+
     final_wealth = history.agent_wealth_value[-1] if n_steps > 0 else np.zeros(n_agents)
     final_alive_mask = history.alive_mask[-1] if n_steps > 0 else np.zeros(n_agents, dtype=bool)
     alive_wealth = final_wealth[final_alive_mask] if np.any(final_alive_mask) else np.zeros(1)
+    all_wealth = np.where(final_alive_mask, final_wealth, 0.0) if n_steps > 0 else np.zeros(n_agents)
 
     return {
         "total_steps": n_steps,
@@ -61,6 +102,13 @@ def summarize_history(history: SimulationHistory) -> Dict[str, Any]:
         "total_trades": len(history.trades),
         "indirect_resale_trades": indirect_trades,
         "crisis_trades": crisis_trades,
+        "monetary_acceptance_trades": int(mon_total),
+        "monetary_acceptance_share": float(mon_share),
+        "monetary_hhi": float(mon_hhi),
+        "monetary_dominant_good": mon_dom_good,
+        "monetary_dominant_share": float(mon_dom_share),
+        "monetary_accepting_agents_pct": float(mon_accepting_agents_pct),
+        "monetary_persistence_pct": float(mon_persistence_pct),
         "total_reconversions": len(history.reconversions),
         "total_aid_gifts": int(history.total_aid_gifts),
         "total_redistributed_units": float(round(history.total_redistributed_units, 4)),
@@ -68,7 +116,9 @@ def summarize_history(history: SimulationHistory) -> Dict[str, Any]:
         "total_expropriated_units": float(round(history.total_expropriated_units, 4)),
         "mean_stress": float(round(float(np.mean(history.mean_stress)), 4)) if history.mean_stress is not None and history.mean_stress.size else 0.0,
         "final_gini_wealth": compute_gini(alive_wealth),
+        "final_gini_wealth_all": compute_gini(all_wealth),
         "mean_final_wealth_alive": float(np.mean(alive_wealth)),
+        "mean_final_wealth_all": float(np.mean(all_wealth)),
         "emergent_commodity_money": emergent_money,
         "emergent_commodity_money_score": emergent_money_score,
         "num_items": n_items,

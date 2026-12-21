@@ -124,6 +124,7 @@ def seller_valuation_for_payment(
     hours_left_in_day: int,
     config: SimulationConfig,
     commodity_money_scores: np.ndarray,
+    seller_produces_service: bool = False,
 ) -> float:
     """Quanto vale 1 unita di pay_item per il venditore (consumo diretto o moneta-merce/riserva)."""
     mid = pay_item.item_id
@@ -160,7 +161,9 @@ def seller_valuation_for_payment(
 
     # Chi produce un servizio deperibile vicino a mezzanotte accetta qualsiasi bene durevole pur di non perdere il lavoro
     if (
-        seller.current_produced_item is not None
+        seller_produces_service
+        and config.services_expire_eod
+        and config.enable_service_eod_discount
         and hours_left_in_day <= max(2, config.hours_per_day // 4)
     ):
         eod_desperation = 1.0 - (hours_left_in_day / max(1, config.hours_per_day))
@@ -211,8 +214,17 @@ def negotiate_barter_trade(
     buyer_max_m_per_k = (buyer.bid_values[kid] * trust_mult) / buyer_cost_m
 
     # Valore minimo richiesto dal venditore per 1 unita di kid
+    seller_produces_service = (
+        item_bought.item_type == ItemType.SERVICE
+        and seller.current_produced_item == item_bought.item_id
+    )
     seller_val_m = seller_valuation_for_payment(
-        seller, item_paid, hours_left_in_day, config, commodity_money_scores
+        seller,
+        item_paid,
+        hours_left_in_day,
+        config,
+        commodity_money_scores,
+        seller_produces_service=seller_produces_service,
     )
     if seller_val_m <= 1e-9:
         return None
@@ -257,7 +269,12 @@ def negotiate_barter_trade(
     w_seller = 0.5
     if buyer_in_crisis:
         w_seller = 0.88 if seller.spec.strategy in (AgentStrategy.HOARDER, AgentStrategy.INTERMEDIARY) else 0.75
-    elif item_bought.item_type == ItemType.SERVICE and hours_left_in_day <= 3:
+    elif (
+        item_bought.item_type == ItemType.SERVICE
+        and config.services_expire_eod
+        and config.enable_service_eod_discount
+        and hours_left_in_day <= 3
+    ):
         w_seller = 0.20
 
     ratio_m_per_k = (seller_min_m_per_k ** (1.0 - w_seller)) * (buyer_max_m_per_k ** w_seller)
