@@ -49,15 +49,15 @@ def _draw_text_centered(draw: ImageDraw.ImageDraw, cx: float, cy: float, text: s
 
 def make_fig1(rows: List[Dict[str, str]], out_dir: Path) -> None:
     """Figure 1: (A) Survival Rate (Mean +/- SD) and (B) Survivorship Bias: Gini_alive vs Gini_all."""
-    W, H = 2400, 1050
+    W, H = 2400, 1080
     img = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(img)
 
     f_title = _load_font(34, bold=True)
     f_sub = _load_font(28, bold=True)
-    f_axis = _load_font(22, bold=False)
-    f_val = _load_font(20, bold=True)
-    f_lbl = _load_font(19, bold=False)
+    f_axis = _load_font(23, bold=False)
+    f_val = _load_font(21, bold=True)
+    f_lbl = _load_font(21, bold=False)
 
     _draw_text_centered(d, W / 2, 42, "Paper 1 Factorial Campaign (N=30, 40 Days, 50 Matched Seeds per Cell)", f_title)
 
@@ -91,7 +91,7 @@ def make_fig1(rows: List[Dict[str, str]], out_dir: Path) -> None:
         d.line([(cx - 10, y_lo), (cx + 10, y_lo)], fill=(20, 20, 20), width=3)
 
         _draw_text_centered(d, cx, max(ax1[1] + 18, y_hi - 20), f"{mean_v:.1f}%", f_val, fill=(20, 20, 20))
-        _draw_text_centered(d, cx, ax1[3] + 55, SHORT_LABELS[r["treatment"]], f_lbl)
+        _draw_text_centered(d, cx, ax1[3] + 62, SHORT_LABELS[r["treatment"]], f_lbl)
 
     # --- Panel B: Survivorship Bias (Gini_alive vs Gini_all) ---
     ax2 = (1300, 130, 2320, 860)
@@ -125,7 +125,7 @@ def make_fig1(rows: List[Dict[str, str]], out_dir: Path) -> None:
             if g_all > 0.05:
                 _draw_text_centered(d, cx - bw / 2 - 3, y_al - 16, f"{g_al:.2f}", f_lbl, fill=(30, 70, 120))
                 _draw_text_centered(d, cx + bw / 2 + 3, y_all - 16, f"{g_all:.2f}", f_lbl, fill=(150, 40, 25))
-        _draw_text_centered(d, cx, ax2[3] + 55, SHORT_LABELS[r["treatment"]], f_lbl)
+        _draw_text_centered(d, cx, ax2[3] + 62, SHORT_LABELS[r["treatment"]], f_lbl)
 
     # Legend Panel B
     lx, ly = ax2[0] + 30, ax2[1] + 22
@@ -139,15 +139,15 @@ def make_fig1(rows: List[Dict[str, str]], out_dir: Path) -> None:
 
 def make_fig2(rows: List[Dict[str, str]], out_dir: Path) -> None:
     """Figure 2: (A) Monetary Acceptance (%) & HHI, (B) Unconditional Goods-to-Services Wealth Ratio."""
-    W, H = 2400, 1050
+    W, H = 2400, 1080
     img = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(img)
 
     f_title = _load_font(34, bold=True)
     f_sub = _load_font(28, bold=True)
-    f_axis = _load_font(22, bold=False)
-    f_val = _load_font(20, bold=True)
-    f_lbl = _load_font(19, bold=False)
+    f_axis = _load_font(23, bold=False)
+    f_val = _load_font(21, bold=True)
+    f_lbl = _load_font(21, bold=False)
 
     _draw_text_centered(d, W / 2, 42, "Local Liquidity and Goods-Service Wealth Asymmetry", f_title)
 
@@ -187,13 +187,13 @@ def make_fig2(rows: List[Dict[str, str]], out_dir: Path) -> None:
 
         if acc > 0.1:
             _draw_text_centered(d, cx - bw / 2 - 3, y_acc - 16, f"{acc:.1f}%", f_lbl, fill=(25, 95, 75))
-        _draw_text_centered(d, cx, ax1[3] + 55, SHORT_LABELS[r["treatment"]], f_lbl)
+        _draw_text_centered(d, cx, ax1[3] + 62, SHORT_LABELS[r["treatment"]], f_lbl)
 
     lx, ly = ax1[0] + 25, ax1[1] + 20
     d.rectangle([lx, ly, lx + 24, ly + 20], fill=(45, 145, 115), outline=(30, 30, 30), width=2)
     d.text((lx + 34, ly - 2), "Non-Consumption Acceptance (%)", font=f_axis, fill=(30, 30, 30))
-    d.rectangle([lx + 365, ly, lx + 389, ly + 20], fill=(225, 160, 50), outline=(30, 30, 30), width=2)
-    d.text((lx + 399, ly - 2), "Payment Concentration HHI (x100)", font=f_axis, fill=(30, 30, 30))
+    d.rectangle([lx + 405, ly, lx + 429, ly + 20], fill=(225, 160, 50), outline=(30, 30, 30), width=2)
+    d.text((lx + 439, ly - 2), "Payment Concentration HHI (x100)", font=f_axis, fill=(30, 30, 30))
 
     # --- Panel B: Goods Wealth Share (F100..F111) ---
     resell_rows = [r for r in rows if int(r["resell"]) == 1]
@@ -221,7 +221,7 @@ def make_fig2(rows: List[Dict[str, str]], out_dir: Path) -> None:
         y_top = ax2[3] - val * (ax2[3] - ax2[1])
         d.rectangle([cx - bw / 2, y_top, cx + bw / 2, ax2[3]], fill=bcolors[i], outline=(30, 30, 30), width=2)
         _draw_text_centered(d, cx, y_top - 28, f"{100*val:.1f}%\n(Med {med_r}x)", f_lbl, fill=(20, 20, 20))
-        _draw_text_centered(d, cx, ax2[3] + 55, SHORT_LABELS[r["treatment"]], f_lbl)
+        _draw_text_centered(d, cx, ax2[3] + 62, SHORT_LABELS[r["treatment"]], f_lbl)
 
     # Draw parity label on top of bars with a clean white pill so it is never occluded
     par_label = "Per-capita parity (0.60)"
@@ -229,7 +229,7 @@ def make_fig2(rows: List[Dict[str, str]], out_dir: Path) -> None:
     d.rectangle([par_bbox[0] - 4, par_bbox[1] - 2, par_bbox[2] + 4, par_bbox[3] + 2], fill=(255, 255, 255))
     d.text((ax2[0] + 14, py_par - 28), par_label, font=f_lbl, fill=(40, 120, 40))
 
-    _draw_text_centered(d, ax2[0] + 3.0 * step_x2, ax2[1] + 55, "EOD Package: +9.2 pp S_G (p<0.001)", f_val, fill=(175, 45, 30))
+    _draw_text_centered(d, ax2[0] + 3.0 * step_x2, ax2[1] + 28, "EOD Package: +9.2 pp S_G (p<0.001)", f_val, fill=(175, 45, 30))
 
     img.save(out_dir / "fig2_monetary_emergence_gs_ratio.png", dpi=(300, 300))
 

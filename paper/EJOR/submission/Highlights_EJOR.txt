@@ -1,0 +1,5 @@
+- Distributed viability control for perishable multi-agent resource networks
+- 2-hop referral healing and intra-domain reconfiguration match centralized survival
+- Anti-herding damping eliminates feedback oscillations and cuts price dispersion CV
+- Achieves 90.5% viability at N=200 with 51.6x fewer messages than centralized control
+- Robust across supply famines, asymmetric tech shocks, and 75% network link failures

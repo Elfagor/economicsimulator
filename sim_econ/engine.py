@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 import numpy as np
 
 from .config import SimulationConfig
@@ -444,7 +444,11 @@ class SimulationEngine:
                 prev_fitness=self._prev_fitness,
             )
 
-    def run(self) -> SimulationHistory:
+    def run(
+        self,
+        step_hook: Optional[Callable[[int, "SimulationEngine"], None]] = None,
+        post_step_hook: Optional[Callable[[int, "SimulationEngine", np.ndarray], None]] = None,
+    ) -> SimulationHistory:
         """Esegue l'intera simulazione e restituisce SimulationHistory."""
         total_steps = self.config.total_steps
         h_per_day = max(1, self.config.hours_per_day)
@@ -506,6 +510,10 @@ class SimulationEngine:
             agent_resale = np.zeros((self.num_agents, self.num_items), dtype=float)
             traded_prices_sum = np.zeros(self.num_items, dtype=float)
             traded_qty_sum = np.zeros(self.num_items, dtype=float)
+
+            # 0. Eventuale hook esterno pre-step (es. disturbi/controllo EJOR)
+            if step_hook is not None:
+                step_hook(step, self)
 
             # 1. Produzione
             self._produce_step(step, hour)
@@ -638,6 +646,9 @@ class SimulationEngine:
                 mean_stress_hist[step] = float(np.mean([st.stress_level for st in self.states if st.alive]))
             rebellions_per_step[step] = n_rebellions
             mean_price_item[step, :] = ref_prices
+
+            if post_step_hook is not None:
+                post_step_hook(step, self, ref_prices)
             money_score_hist[step, :] = self.commodity_money_scores
             active_prod_hist[step, :] = count_active_producers(self.states, self.num_items)
 
