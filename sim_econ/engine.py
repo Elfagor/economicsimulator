@@ -103,17 +103,18 @@ class SimulationEngine:
 
             iid = st.current_produced_item
             interval = max(1, st.spec.production_interval_hours)
+            eff_qty = max(0.0, st.current_production_qty * st.production_shock_factor)
             qty_to_add = 0.0
 
             if sched == "start_of_day":
                 if step % interval == 0:
-                    qty_to_add = st.current_production_qty
+                    qty_to_add = eff_qty
             elif sched == "at_agent_hour":
                 target_h = st.spec.production_hour % interval
                 if step % interval == target_h:
-                    qty_to_add = st.current_production_qty
+                    qty_to_add = eff_qty
             elif sched == "hourly_distributed":
-                exact = st.current_production_qty / interval
+                exact = eff_qty / interval
                 if self.config.allow_fractional_quantities:
                     qty_to_add = exact
                 else:
@@ -124,7 +125,7 @@ class SimulationEngine:
                         self._prod_remainder[idx] -= whole
             else:
                 if hour_in_day == 0:
-                    qty_to_add = st.current_production_qty
+                    qty_to_add = eff_qty
 
             if qty_to_add > 0.0:
                 st.add_stock(iid, qty_to_add, 0.0)

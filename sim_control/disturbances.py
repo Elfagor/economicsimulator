@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
 import numpy as np
 
@@ -14,6 +14,10 @@ class SupplyShock:
     ``factor < 1.0`` models a scarcity/famine shock; ``factor > 1.0`` models a
     technological productivity upgrade. If ``end_step`` is None, the shock
     persists until the end of the simulation.
+
+    The shock acts exclusively on ``st.production_shock_factor`` so that
+    ``st.current_production_qty`` always preserves the unperturbed nominal
+    productive capacity across reconversions.
     """
 
     start_step: int
@@ -22,24 +26,36 @@ class SupplyShock:
     end_step: Optional[int] = None
     _applied: bool = False
     _restored: bool = False
-    _saved_qty: Optional[Dict[int, float]] = None
+    _applied_factors: Dict[int, float] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.factor <= 0.0:
+            raise ValueError(f"SupplyShock factor must be strictly positive, got {self.factor}")
 
     def apply_if_due(self, step: int, engine: Any) -> None:
-        if not self._applied and step >= self.start_step:
-            self._saved_qty = {}
-            target_set = set(self.item_ids)
+        target_set = set(self.item_ids)
+        in_window = step >= self.start_step and (self.end_step is None or step < self.end_step)
+
+        if in_window:
             for st in engine.states:
+                aid = st.spec.agent_id
                 if st.current_produced_item in target_set:
-                    old_v = float(st.current_production_qty)
-                    self._saved_qty[st.spec.agent_id] = old_v
-                    st.current_production_qty = max(0.0, old_v * self.factor)
+                    if aid not in self._applied_factors:
+                        st.production_shock_factor = max(0.0, float(st.production_shock_factor) * self.factor)
+                        self._applied_factors[aid] = self.factor
+                elif aid in self._applied_factors:
+                    old_f = self._applied_factors.pop(aid)
+                    if old_f > 0.0:
+                        st.production_shock_factor = max(0.0, float(st.production_shock_factor) / old_f)
             self._applied = True
+
         if self.end_step is not None and self._applied and not self._restored and step >= self.end_step:
-            if self._saved_qty is not None:
-                for st in engine.states:
-                    aid = st.spec.agent_id
-                    if aid in self._saved_qty:
-                        st.current_production_qty = self._saved_qty[aid]
+            for st in engine.states:
+                aid = st.spec.agent_id
+                if aid in self._applied_factors:
+                    old_f = self._applied_factors.pop(aid)
+                    if old_f > 0.0:
+                        st.production_shock_factor = max(0.0, float(st.production_shock_factor) / old_f)
             self._restored = True
 
 
@@ -121,6 +137,8 @@ class NodeOutage:
                 st.desire_levels[:] = 0.0
             else:
                 st.current_production_qty = 0.0
+                st.reconversion_target = None
+                st.reconversion_remaining_hours = 0
             self.affected_nodes += 1
 
 

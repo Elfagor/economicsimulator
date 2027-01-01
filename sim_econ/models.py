@@ -105,6 +105,7 @@ class AgentState:
     # Produzione corrente (puo cambiare per riconversione produttiva)
     current_produced_item: Optional[int] = None
     current_production_qty: float = 0.0
+    production_shock_factor: float = 1.0
     reconversion_target: Optional[int] = None
     reconversion_remaining_hours: int = 0
 

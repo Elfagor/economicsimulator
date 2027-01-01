@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Sequence
 import numpy as np
 
 
@@ -46,17 +46,18 @@ class DistributedFeedbackController:
         self.heal_count: int = 0
         self.switch_count: int = 0
 
-    def __call__(self, step: int, engine: Any) -> None:
+    def __call__(self, step: int, engine: Any, agent_order: Optional[Sequence[int]] = None) -> None:
         alive_mask = np.array([st.alive for st in engine.states], dtype=bool)
         if not np.any(alive_mask):
             return
 
         net = engine.network
         cap = max(self.target_degree, 12, int(engine.config.network_param_k) * 3)
+        ordered_states = [engine.states[aid] for aid in agent_order] if agent_order is not None else engine.states
 
         # 1. Local 2-hop topology healing (only if degree < target_degree)
         if self.enable_healing:
-            for st in engine.states:
+            for st in ordered_states:
                 if not st.alive:
                     continue
                 aid = st.spec.agent_id
@@ -91,7 +92,7 @@ class DistributedFeedbackController:
         items = engine.items
         allow_frac = bool(engine.config.allow_fractional_quantities)
 
-        for st in engine.states:
+        for st in ordered_states:
             if not st.alive or st.current_produced_item is None or st.current_production_qty <= 0.0:
                 continue
             aid = st.spec.agent_id
@@ -119,7 +120,15 @@ class DistributedFeedbackController:
                 continue
 
             # Find most urgent item with low local stock (optionally with anti-herding check)
-            local_prods = {engine.states[nid].current_produced_item for nid in local_group} if self.anti_herding else set()
+            local_prods = (
+                {
+                    engine.states[nid].current_produced_item
+                    for nid in local_group
+                    if engine.states[nid].alive and engine.states[nid].current_production_qty > 0.0
+                }
+                if self.anti_herding
+                else set()
+            )
             best_k = -1
             best_u = self.urgency_trigger
             for iid in range(num_items):

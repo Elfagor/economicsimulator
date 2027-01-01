@@ -1,5 +1,6 @@
-numpy==2.2.6
-scipy==1.14.1
-Pillow==11.1.0
-# Optional for mpl_charts backend:
-# matplotlib>=3.8.0
+numpy>=2.2.6
+Pillow>=11.1.0
+# Optional at runtime: recompute_paper1_stats.py falls back deterministically to the
+# exact asymptotic normal Wilcoxon formula (tie + 0.5 continuity correction) when SciPy
+# is absent; independently cross-checked against scipy==1.15.3 in ejor_scipy_validation.csv.
+scipy>=1.14.1

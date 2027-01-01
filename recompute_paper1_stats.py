@@ -59,7 +59,7 @@ def paired_wilcoxon_pvalue(a: np.ndarray, b: np.ndarray) -> float:
         return 1.0
     if _sp_stats is not None:
         try:
-            res = _sp_stats.wilcoxon(diff, alternative="two-sided", zero_method="wilcox", method="asymptotic")
+            res = _sp_stats.wilcoxon(diff, alternative="two-sided", zero_method="wilcox", correction=True, method="approx")
             return float(res.pvalue)
         except Exception:
             pass

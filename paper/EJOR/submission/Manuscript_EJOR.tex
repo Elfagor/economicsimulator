@@ -17,24 +17,25 @@
 
 \onehalfspacing
 
+\newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
 
-\title{\textbf{Distributed Heuristic Control and Viability Resilience in Perishable Multi-Agent Resource Networks}}
+\title{\textbf{Viability-Aware Distributed Control for Perishable Multi-Agent Resource Networks}}
 
 \author{
     Silvano Mignanti\thanks{Corresponding author. Email: \href{mailto:silvano@mignanti.it}{\texttt{silvano@mignanti.it}}}\\
-    \small Independent Researcher, Civitavecchia, Italy
+    \small Independent Researcher, Civitavecchia (RM), 00053, Italy
 }
 
-\date{December 29, 2026}
+\date{December 30, 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Decentralized production and service networks without a central coordinator face acute viability risks when resources exhibit heterogeneous perishability and agents face hard deprivation deadlines. We formulate decentralized resource exchange and price formation on time-varying graphs as a discrete-time viability kernel problem and propose a local heuristic feedback controller combining two-hop referral topology healing with damped, intra-domain production reconfiguration. Across 1,390 simulations---spanning a paired 30-seed benchmark over five regimes (750 runs at $N=30$), scalability up to $N=200$ (120 runs), transient trajectories (40 runs), gain sensitivity (90 runs), a 6-arm causal ablation (180 runs), a sparse-graph centralized benchmark (90 runs), and Erd\H{o}s--R\'enyi topology generalization (120 runs)---we evaluate performance via paired Wilcoxon tests with Holm--Bonferroni correction. Naive undamped feedback induces herd-switching oscillations that inflate ask-price dispersion (coefficient of variation, $\text{CV} = 0.41$--$0.47$). Anti-herding damping and two-hop healing restore price consensus ($\text{CV} = 0.058$ in baseline) and show no statistically significant survival difference relative to complete-graph centralized coordination under tight baseline ($90.4\%$ vs.\ $93.0\%$, $p_{\text{Holm}} = 0.152$) and severe famine ($76.9\%$ vs.\ $82.0\%$, $p_{\text{Holm}} = 0.085$), while outperforming reactive control by $+26.2$ to $+72.8$ pp ($p_{\text{Holm}} < 10^{-4}$) and sparse-graph centralized coordination by $+21.1$ pp under famine ($76.9\%$ vs.\ $55.8\%$). Causal ablation confirms synergy between healing and damped reconfiguration ($+7.2$ to $+13.8$ pp over single-mechanism arms, $p_{\text{Holm}} \le 0.031$). At $N=200$, the controller sustains $90.5\%$ viability with $51.6\times$ fewer messages.
+Decentralized production and service networks without a central coordinator face acute viability risks when resources have heterogeneous perishability and agents face hard deadlines. We formulate decentralized resource exchange and price formation on time-varying graphs as a stochastic finite-horizon viability problem and propose a strictly local feedback controller combining two-hop topology healing with damped intra-domain production reconfiguration. Across 1,360 simulations spanning five disturbance regimes (30 agents), scalability to 200 agents, trajectories, gain sensitivity, six-arm component ablation, sparse-graph centralized control, and Erd\H{o}s--R\'enyi graphs, we evaluate performance via paired Holm--Bonferroni Wilcoxon tests. Undamped feedback triggers herd-switching oscillations that inflate ask-price dispersion (coefficient of variation 0.41 to 0.46). Anti-herding damping suppresses oscillations (baseline coefficient of variation 0.058) and trails complete-graph centralized coordination by 2.6 percentage points under baseline (90.4\% versus 93.0\%) and 5.8 percentage points under famine (76.7\% versus 82.4\%; not significant under Holm correction). With harmonized mutual aid, our controller outperforms adaptive baseline across all five regimes (+13.8 to +32.6 percentage points), outperforms reactive control by +20.3 percentage points under famine (76.7\% versus 56.3\%) and +15.4 percentage points under 40\% capacity outage (32.0\% versus 16.6\%), and beats sparse-graph centralized control by +20.6 percentage points under famine. Ablation confirms incremental gains (+7.0 to +20.3 percentage points); at 200 agents, survival reaches 90.5\% with 51.6-fold lower neighborhood query load.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Control; Multi-agent systems; Distributed decision making; Flexible manufacturing systems; Networks.
@@ -46,15 +47,36 @@ Decentralized production and service networks without a central coordinator face
 
 Resilient coordination in decentralized production, logistics, and service networks requires maintaining operational \emph{viability}---ensuring that active nodes satisfy essential resource requirements within hard deadline constraints \citep{aubin1991viability,ivanov2026analytical}---without relying on a central planner or global state broadcast. As shown by \citet{ivanov2026analytical}, structural viability bounds alone do not guarantee survival when decentralized agents make uncoordinated local decisions under disruption. In realistic multi-agent supply and service networks, this coordination problem is compounded by \emph{resource heterogeneity}: material goods can be stored in inventory subject to deterioration \citep{bakker2012review,jetto2024resilient} and re-routed through third-party intermediaries, whereas service capacity is strictly non-storable and expires at the end of each operating cycle.
 
-A substantial literature in operations research and control theory has examined disruption risk management \citep{kleindorfer2005managing,tomlin2006value,snyder2016or}, ripple effects and viability in intertwined supply networks \citep{ivanov2014ripple,ivanov2017literature,ivanov2026analytical}, distributed model predictive control for perishable supply chains \citep{jetto2024resilient}, flexible and reconfigurable manufacturing systems \citep{sethi1990flexibility,koren1999reconfigurable}, and distributed multi-agent consensus and optimization \citep{olfati2007consensus,nedic2009distributed,bullo2009distributed,mesbahi2010graph,dong2016peer,cheng2018modeling}. In parallel, decentralized exchange and agent-based computational models \citep{kiyotaki1989money,epstein1996growing,howitt2000emergence,tesfatsion2006handbook,gintis2006emergence} demonstrate how bilateral trading rules and local valuation cues can coordinate exchange without central auctioneers. However, centralized market-clearing and optimization benchmarks incur $O(N^2)$ communication and matching complexity and remain vulnerable to single points of failure, whereas purely reactive local protocols scale linearly as $O(N \cdot c)$ (where $c$ is the per-step contact budget) but fail to re-allocate capacity when networks experience tight supply margins, topological link failures, or producer capacity outages.
+A substantial literature in operations research and control theory has examined disruption risk management \citep{kleindorfer2005managing,tomlin2006value,snyder2016or}, perishable inventory control \citep{bakker2012review,jetto2024resilient}, ripple effects and network restructuring in intertwined supply networks \citep{ivanov2014ripple,ivanov2017literature,ivanov2026analytical}, flexible and reconfigurable manufacturing systems \citep{sethi1990flexibility,koren1999reconfigurable}, and distributed resource allocation and consensus under local information \citep{olfati2007consensus,nedic2009distributed,bullo2009distributed,mesbahi2010graph,dong2016peer,cheng2018modeling}. In parallel, decentralized market mechanisms \citep{kiyotaki1989money,epstein1996growing,howitt2000emergence,tesfatsion2006handbook,gintis2006emergence} demonstrate how bilateral trading rules and local valuation cues coordinate exchange without central auctioneers. However, complete-graph all-pairs centralized benchmarks incur $O(N^2)$ query/matching complexity and remain vulnerable to single points of failure, whereas purely reactive local protocols scale linearly as $O(N \cdot c)$ (where $c$ is the per-step contact budget) but fail to re-allocate capacity when networks experience tight supply margins, topological link failures, or producer capacity outages.
 
-In this paper, we address this control--communication trade-off through a simulation-based systems engineering study. Building on a strictly decentralized multi-agent resource-exchange simulator, we design a purely local distributed feedback controller (\emph{Damped Feedback}) that relies exclusively on 1-hop and 2-hop neighborhood observations. Specifically, the controller integrates:
+In this paper, we formulate the operational viability of decentralized perishable-resource networks as a constrained distributed control problem under 1-hop and 2-hop local information constraints. Building on a strictly decentralized multi-agent resource-exchange framework, we design a local heuristic feedback policy (\emph{Damped Feedback}) that integrates:
 \begin{enumerate}
     \item \textbf{Local Two-Hop Topology Healing (B2B Supplier Referral):} when a node's active degree falls below its target connectivity due to link failures or neighbor loss, it queries an active neighbor for a 2-hop contact to restore local connectivity without global graph knowledge;
     \item \textbf{Damped Intra-Domain Production Reconfiguration:} analogous to flexible and reconfigurable manufacturing systems \citep{sethi1990flexibility,koren1999reconfigurable}, nodes monitor local deprivation urgency and inventory buffers and switch production exclusively within their technological domain (goods-to-goods or services-to-services), governed by hysteresis cooldowns, neighborhood producer checks, and probabilistic damping to prevent synchronized herd switching.
 \end{enumerate}
 
-Our contribution is threefold. First, we identify and characterize numerically a coupled-feedback instability: an undamped local reconfiguration loop triggers synchronized herd switching, inflating spatial price dispersion ($\text{CV} = 0.41$--$0.47$) and degrading viability. Second, across 750 paired simulations under five disturbance regimes, we show that anti-herding damping and two-hop healing close almost the entire viability gap with respect to a centralized full-information benchmark while preserving low consensus error, and remain invariant across wide controller-gain variations ($90$ sensitivity runs). Third, across a scalability sweep up to $N=200$ agents ($120$ runs), we establish linear $O(N)$ communication scaling with a $51.6\times$ message reduction over centralized coordination.
+Table~\ref{tab:positioning} positions our methodological contribution relative to three complementary literature streams: decentralized bilateral exchange, distributed control of perishable supply chains, and supply-chain viability under endogenous structural dynamics. Our contribution is threefold. First, we formulate the resource allocation and exchange problem as a constrained discrete-time networked system accounting for heterogeneous perishability, non-storable services, individual deprivation deadlines, and endogenous network evolution. Second, we develop a strictly local heuristic control policy combining bilateral exchange, 2-hop topology repair, and damped intra-domain reconfiguration, and establish its structural properties and $O(N)$ query complexity. Third, we evaluate the policy across 1,360 unique simulations (1,390 table records)---including a 6-arm component ablation study (with an embedded $2\times 2$ factorial contrast), sparse-graph and complete-graph centralized benchmarks, Erd\H{o}s--R\'enyi topology generalization, gain sensitivity, and scalability up to $N=200$ agents.
+
+\begin{table}[htbp]
+\centering
+\caption{Methodological Positioning Relative to Related Literature.}
+\label{tab:positioning}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Methodological Feature} & \textbf{\citet{gintis2006emergence}} & \textbf{\citet{jetto2024resilient}} & \textbf{\citet{ivanov2026analytical}} & \textbf{This Work} \\
+\midrule
+Discrete-time viability & No & Cost-robust MPC & Yes & Yes \\
+Multi-agent & Yes & Multi-echelon & Yes & Yes \\
+Endogenous topology healing & No & Fixed echelons & Yes & 2-hop referral \\
+Endogenous bilateral prices & Yes & No & Non-central & Yes \\
+Heterogeneous perishability & Goods only & Perishable goods & Non-central & Goods + non-storable services \\
+Anti-herding production control & No & Forecast-driven & No & Intra-domain damped FB \\
+Computational validation scale & Stylized exchange & Numerical MSSC & Agent-level analytical \& numerical & 1,360 unique runs (1,390 records, $N \le 200$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 % =====================================================================
 \section{System Model and Viability Problem Formulation}
@@ -65,25 +87,29 @@ Our contribution is threefold. First, we identify and characterize numerically a
 
 Consider a discrete-time networked system of $N$ agents $\mathcal{V} = \{1, \dots, N\}$ initialized on an undirected Watts--Strogatz small-world graph $\mathcal{G}(0)$ (mean degree $k_{\text{init}}=4$, rewiring probability $p=0.25$, \citealp{watts1998collective}) and evolving as $\mathcal{G}(t) = (\mathcal{V}(t), \mathcal{E}(t))$ at hourly steps $t = 0, \dots, 24D - 1$ over horizon $D = 40$ days ($960$ steps). Agents produce and consume $M = 5$ essential resource types $\mathcal{K} = \mathcal{K}_G \cup \mathcal{K}_S$, partitioned into three storable, resalable material goods ($\mathcal{K}_G = \{1, 2, 3\}$ with shelf lives $L_1=3$ days, $L_2=15$ days, and $L_3=\infty$, tracked via FIFO lots) and two non-storable, originator-bound services ($\mathcal{K}_S = \{4, 5\}$ whose unutilized capacity expires at $h = t \bmod 24 = 23$). The effective durability index of item $k$ is $d_k = 0$ for $k \in \mathcal{K}_S$, $d_k = 1$ for $L_k = \infty$, and $d_k = L_k / (L_k + \tau_d)$ for finite $L_k$ ($\tau_d = 2$ days).
 
-At each step $t$, each alive agent $i \in \mathcal{V}(t)$ maintains: available inventory/capacity $I_{i,k}(t) \in \mathbb{R}_{\ge 0}$ (initialized at $0$), a single active produced item $k_i(t) \in \mathcal{K}$ and daily production rate $P_i(t) \in \mathbb{R}_{\ge 0}$ (initialized at $P_i(0)=6.5$ units/day in the tight-capacity baseline, delivered at the start of each day $h=0$). Crucially, each agent produces only its assigned item $k_i(0)$, and the $N$ agents are partitioned evenly across the $5$ resource types ($N/5 = 6$ producers per item at $N=30$, yielding $6 \times 6.5 = 39$ units/day vs.\ $30 \times 1.0 = 30$ units/day aggregate requirement, i.e., a $1.3\times$ baseline capacity margin). Each agent also tracks its cumulative unmet deprivation clock $\Delta t_{i,k}(t) \in \mathbb{Z}_{\ge 0}$ against hard viability deadline $z_{i,k} = 72$h, local reservation bid $b_{i,k}(t)$ and ask $a_{i,k}(t)$ valuations (initialized at baseline values $(v_1^0,\dots,v_5^0)=(1.5,1.5,2.0,1.0,1.0)$), local exponential moving average (EMA) liquidity scores $C_{i,k}(t) \in [0, 1]$ ($C_{i,k}(0)=0$), and directional neighbor trust $T_{ij}(t) \in [0, 1]$ ($T_{ij}(0)=1$). Table~\ref{tab:ejor_params} summarizes all fixed plant parameters. Within each hourly step $t$, execution proceeds in fixed order: (i) scheduled production at $h=0$; (ii) continuous intra-day consumption from inventory; (iii) distributed control step (Algorithm~\ref{alg:ctrl}, when enabled); (iv) bilateral trading and local ask adaptation; and (v) end-of-day ($h=23$) service expiry, goods spoilage, daily consumption-counter reset, and hourly deprivation/mortality updates.
+At each step $t$, each alive agent $i \in \mathcal{V}(t)$ maintains: available inventory/capacity $I_{i,k}(t) \in \mathbb{R}_{\ge 0}$ (initialized at $0$), a single active produced item $k_i(t) \in \mathcal{K}$ and daily production rate $P_i(t) \in \mathbb{R}_{\ge 0}$ (initialized at $P_i(0)=6.5$ units/day in the tight-capacity baseline, delivered at the start of each day $h=0$). Initially, each agent produces a single assigned item $k_i(0) \in \mathcal{K}$, and the $N$ agents are partitioned evenly across the $5$ resource types ($N/5 = 6$ producers per item at $N=30$, yielding $6 \times 6.5 = 39$ units/day vs.\ $30 \times 1.0 = 30$ units/day aggregate requirement, i.e., a $1.3\times$ baseline capacity margin); any intra-day reconfiguration takes effect at the next daily production cycle ($h=0$). Each agent also tracks its cumulative unmet deprivation clock $\Delta t_{i,k}(t) \in \mathbb{Z}_{\ge 0}$ against hard viability deadline $z_{i,k} = 72$h, local reservation bid $b_{i,k}(t)$ and ask $a_{i,k}(t)$ valuations (initialized at baseline values $(v_1^0,\dots,v_5^0)=(1.5,1.5,2.0,1.0,1.0)$), local exponential moving average (EMA) liquidity scores $C_{i,k}(t) \in [0, 1]$ ($C_{i,k}(0)=0$), and directional neighbor trust $T_{ij}(t) \in [0, 1]$ ($T_{ij}(0)=1$). Table~\ref{tab:ejor_params} summarizes all fixed plant parameters. Within each hourly step $t$, execution proceeds in fixed order matching \texttt{SimulationEngine.run()}: (1) pre-step disturbance injection and external distributed control hook (Algorithm~\ref{alg:ctrl}, when enabled); (2) scheduled production at $h=0$; (3) hourly discrete allocation to intra-day consumption; (4) bilateral trading and trade-triggered referral adaptation (when decentralized); (5) local crisis mutual aid; (6) local liquidity/money score updates; (7) stress/rebellion check; (8) bid, deprivation-clock, and mortality updates; (9) reference-price and ask adaptation; (10) internal simulator reconversion (when enabled); and (11) at $h=23$ only, EOD residual inventory deduction, daily counter reset, service expiry, and goods spoilage.
 
 \subsection{Hard Viability Constraints and Bilateral Exchange Dynamics}
 
-Each agent $i$ has a daily essential requirement $q_{i,k} = 1.0$ unit/day for every item $k \in \mathcal{K}$, tracked via a rolling intra-day cumulative consumption counter $c_{i,k}^{\text{day}}(t) \in [0, q_{i,k}]$ (reset to $0$ at $h=23$). Each hour, agent $i$ consumes up to $q_{i,k} - c_{i,k}^{\text{day}}(t)$ from available inventory $I_{i,k}(t)$ (FIFO for goods). Requirement fulfillment is evaluated hourly on a whole-period basis: item $k$ is \emph{secured} at hour $t$ if $c_{i,k}^{\text{day}}(t) + I_{i,k}(t) \ge q_{i,k}$ (within numerical tolerance $10^{-9}$). If secured, deprivation resets ($\Delta t_{i,k} \leftarrow 0$) and $b_{i,k}(t)$ relaxes toward $v_k^0$ at hourly rate $\rho = 0.15$:
+Each agent $i$ has a daily essential requirement $q_{i,k} = 1.0$ unit/day for every item $k \in \mathcal{K}$, tracked via a rolling intra-day cumulative consumption counter $c_{i,k}^{\text{day}}(t) \in [0, q_{i,k}]$. Under this \emph{hourly discrete allocation} rule, each hour agent $i$ consumes from available inventory $I_{i,k}(t)$ (FIFO for goods) up to the remaining daily requirement:
+\begin{equation}
+    \Delta c_{i,k}^{\text{day}}(t) = \min\!\big\{I_{i,k}(t),\; q_{i,k} - c_{i,k}^{\text{day}}(t)\big\}, \qquad I_{i,k}(t^+) = I_{i,k}(t) - \Delta c_{i,k}^{\text{day}}(t), \qquad c_{i,k}^{\text{day}}(t^+) = c_{i,k}^{\text{day}}(t) + \Delta c_{i,k}^{\text{day}}(t).
+\end{equation}
+Requirement fulfillment is evaluated hourly after bilateral trading (post-trade inventory $I_{i,k}^{\text{post}}(t)$) via the whole-period possession indicator $\mathbb{I}_{\text{sec},i,k}(t) = \mathbf{1}\big[c_{i,k}^{\text{day}}(t^+) + I_{i,k}^{\text{post}}(t) \ge q_{i,k} - 10^{-9}\big]$. Because the simulator's tradable-surplus guard protects the agent's remaining period requirement $q_{i,k} - c_{i,k}^{\text{day}}(t^+)$ from both resale and mutual-aid transfers, units securing $\mathbb{I}_{\text{sec},i,k}(t)=1$ are retained until consumed or deducted at EOD. If $\mathbb{I}_{\text{sec},i,k}(t) = 1$, deprivation resets ($\Delta t_{i,k} \leftarrow 0$) and $b_{i,k}(t)$ relaxes toward $v_k^0$ at hourly rate $\rho = 0.15$:
 \begin{equation}
     b_{i,k}(t+1) = (1 - \rho)\,b_{i,k}(t) + \rho\,v_k^0.
 \end{equation}
-Otherwise, $\Delta t_{i,k}$ increments by $1$ hour; if $\Delta t_{i,k}(t) \ge z_{i,k}$, node $i$ permanently leaves $\mathcal{V}(t)$ (viability failure). Under unmet demand, $b_{i,k}(t)$ escalates multiplicatively as $b_{i,k}(t+1) = \min(b_{i,k}(t)(1 + x_{i,k}(t)),\, 500\,v_k^0)$ with hyperbolic urgency rate
+Otherwise ($\mathbb{I}_{\text{sec},i,k}(t) = 0$), the clock increments first ($\Delta t_{i,k} \leftarrow \Delta t_{i,k} + 1$) and mortality is checked immediately afterward: if $\Delta t_{i,k} \ge z_{i,k}$, node $i$ permanently leaves $\mathcal{V}(t)$ (viability failure, verified deterministically at hours 71, 72, and 73). At end of day ($h = 23$), after this hourly deprivation check, \emph{EOD residual deduction} physically consumes any remaining unmet daily balance $\Delta c_{i,k}^{\text{EOD}}(t) = \min\{I_{i,k}^{\text{post}}(t),\, q_{i,k} - c_{i,k}^{\text{day}}(t^+)\}$ from inventory via FIFO before resetting $c_{i,k}^{\text{day}} \leftarrow 0$, followed by service expiry and goods spoilage. Under unmet demand, $b_{i,k}(t)$ escalates multiplicatively as $b_{i,k}(t+1) = \min(b_{i,k}(t)(1 + x_{i,k}(t)),\, 500\,v_k^0)$ with hyperbolic urgency rate
 \begin{equation}
     x_{i,k}(t) = \min\!\left(10.0,\; x_0 \left(\frac{z_{i,k}}{\max(\varepsilon,\, z_{i,k} - \Delta t_{i,k}(t))}\right)^{\alpha}\right), \quad x_0 = 0.05,\; \alpha = 1.2,\; \varepsilon = 0.5\text{h},
 \end{equation}
 and agent $i$ enters a \emph{critical deprivation state} when $(z_{i,k} - \Delta t_{i,k})/z_{i,k} \le 0.35$.
 
-Bilateral exchanges occur locally over $\mathcal{G}(t)$: each buyer $i$ contacts a pool of at most $c = 4$ active neighbors per search (prioritizing learned referral contacts, dynamic degree cap $c_{\text{cap}} = 15$). When seller $j$ (selling item $k$) has unmet consumption need for payment item $m$, $V_{j,m}(t) = b_{j,m}(t)$; when $j$ is already satiated in $m$, services have zero payment value ($V_{j,m}(t)=0$ for $m \in \mathcal{K}_S$), whereas durable goods $m \in \mathcal{K}_G$ retain a reserve payment valuation $V_{j,m}(t) = V_{j,m}^{\text{res}}(t)$ given by
+Bilateral exchanges occur locally over $\mathcal{G}(t)$: each buyer $i$ contacts a pool of at most $c = 4$ active neighbors per search (prioritizing learned referral contacts, dynamic degree cap $c_{\text{cap}} = 12$). When a contacted seller lacks surplus, all decentralized architectures share a baseline \emph{trade-triggered 2-hop referral} mechanism (\texttt{ask\_referrals}, which returns immediately in complete-graph centralized mode) that can record suggested suppliers and add local links, while all architectures (decentralized and centralized) share a common crisis mutual-aid rule allowing critical-deprivation buyers to receive surplus essentials. When seller $j$ (selling item $k$) has unmet consumption need for payment item $m$, $V_{j,m}(t) = b_{j,m}(t)$; when $j$ is already satiated in $m$, services have zero payment value ($V_{j,m}(t)=0$ for $m \in \mathcal{K}_S$), whereas durable goods $m \in \mathcal{K}_G$ retain a reserve payment valuation $V_{j,m}(t) = V_{j,m}^{\text{res}}(t)$ given by
 \begin{equation}
     V_{j,m}^{\text{res}}(t) = \bar{v}_{j,m} \cdot d_m \cdot \max\!\Big(0.45 + 0.55\min(1, 0.85\,C_{j,m}(t)),\; 0.80\,\mathbb{I}_{\text{hoard}},\; \mathbb{I}_{\text{serv,EOD}}(0.40 + 0.55\,e_{\text{EOD}})\Big),
 \end{equation}
-where $\bar{v}_{j,m} = \max(v_m^0, \tfrac{1}{2}(v_m^0 + a_{j,m}(t)))$ links reserve valuation to seller $j$'s local ask, $(0.45, 0.55, 0.85)$ set the durable-reserve floor, liquidity sensitivity, and saturation scale, $\mathbb{I}_{\text{hoard}} \in \{0,1\}$ activates the hoarder factor ($0.80$) for the $\pi_H = 20\%$ hoarder subpopulation, and $\mathbb{I}_{\text{serv,EOD}} \in \{0,1\}$ activates strictly when seller $j$ is a service provider ($k \in \mathcal{K}_S$) accepting durable good $m \in \mathcal{K}_G$ during the final $7$ discrete hours ($h_{\text{rem}} = 23 - h \le 6$), with $e_{\text{EOD}} = 1 - h_{\text{rem}}/24$.
+where $\bar{v}_{j,m} = \max(v_m^0, \tfrac{1}{2}(v_m^0 + a_{j,m}(t)))$ links reserve valuation to seller $j$'s local ask, $(0.45, 0.55, 0.85)$ set the durable-reserve floor, liquidity sensitivity, and saturation scale, $\mathbb{I}_{\text{hoard}} \in \{0,1\}$ activates the hoarder factor ($0.80$) for the $\pi_H = 20\%$ hoarder subpopulation, and $\mathbb{I}_{\text{serv,EOD}} \in \{0,1\}$ activates strictly when seller $j$ is a service provider ($k \in \mathcal{K}_S$) accepting durable good $m \in \mathcal{K}_G$ during the final $7$ discrete hours ($h_{\text{rem}} = 23 - h \le 6$), with $e_{\text{EOD}} = 1 - h_{\text{rem}}/24$. Taking the maximum across these terms models a dominant-motive reserve floor so that urgent EOD service expiration, hoarding discipline, or local liquidity can each sustain payment acceptance independently without additive inflation.
 
 Local EMA liquidity updates strictly from current-hour local demand-event counts $D_{i,k}(t)$ and resale volumes $R_{i,k}(t)$ across $\{i\} \cup \mathcal{N}_i(t)$ (both reset to zero every hour). To combine count and volume signals cleanly without zero-division, each is max-normalized across items:
 \begin{equation*}
@@ -99,7 +125,7 @@ During negotiation, seller $j$'s stored ask $a_{j,k}(t)$ is modulated into an ef
 \begin{equation}
     r_{\max} = \frac{b_{i,k}(t)}{a_{i,m}(t)}\,\tau_{ij}(t) \ge \frac{\widetilde{a}_{j,k}(t)}{V_{j,m}(t)} = r_{\min}, \quad \tau_{ij}(t) = \begin{cases} 1.0 & \text{if buyer } i \text{ in crisis}, \\ 0.5 + 0.5\,\operatorname{clip}(T_{ij}(t), 0, 1) & \text{otherwise}, \end{cases}
 \end{equation}
-and executes in discrete integer quantities $(q_k, q_m)$ (with exchange ratio $r = q_m / q_k$ representing payment units per unit of item $k$ acquired) selected within a $\pm 5\%$ rounding tolerance around the continuous bounds $[r_{\min}, r_{\max}]$ (subject to inventory cap $\lfloor I_{i,m}(t) \rfloor$) at the weighted geometric-mean bargaining ratio $r^* = r_{\min}^{1 - w_{\text{seller}}} r_{\max}^{w_{\text{seller}}}$, where
+and executes in discrete integer quantities $(q_k, q_m)$ (with exchange ratio $r = q_m / q_k$ representing payment units per unit of item $k$ acquired) subject to both seller and buyer inventory caps ($1 \le q_k \le \lfloor I_{j,k}(t) \rfloor$, $1 \le q_m \le \lfloor I_{i,m}(t) \rfloor$). Specifically, $q_k$ is chosen by rounding the buyer's remaining need (capped at $\lfloor I_{j,k}(t) \rfloor$), $q_m = \max(1, \operatorname{round}(q_k r^*))$ is computed at the weighted geometric-mean bargaining ratio $r^* = r_{\min}^{1 - w_{\text{seller}}} r_{\max}^{w_{\text{seller}}}$, and if $q_m$ exceeds $\lfloor I_{i,m}(t) \rfloor$ or falls outside $[\lceil 0.95\,q_k r_{\min}\rceil,\, \lfloor 1.05\,q_k r_{\max}\rfloor]$ (a $\pm 5\%$ ratio tolerance), $(q_k, q_m)$ is scaled down deterministically to the largest feasible integer pair within bounds (skipping the trade if none exists), where
 \begin{equation*}
     w_{\text{seller}} = \begin{cases}
         0.88 & \text{if buyer } i \text{ is in crisis and seller } j \text{ is a hoarder}, \\
@@ -122,7 +148,7 @@ After each trade, directional trust $T_{ij}(t)$ drops by $0.35$ if buyer $i$ was
 \toprule
 \textbf{Subsystem} & \textbf{Parameter / Rule} & \textbf{Value} & \textbf{Role} \\
 \midrule
-Network & $k_{\text{init}}, p, c, c_{\text{cap}}$ & $4, 0.25, 4, 15$ & Initial WS degree, rewiring, contacts/search, referral cap \\
+Network & $k_{\text{init}}, p, c, c_{\text{cap}}$ & $4, 0.25, 4, 12$ & Initial WS degree, rewiring, contacts/search, degree cap \\
 Resources & $(L_1,L_2,L_3), \tau_d, v^0$ & $(3,15,\infty)$d, $2$d, $(1.5,1.5,2,1,1)$ & Goods shelf lives, decay scale, baseline reference values \\
 Viability & $q_{i,k}, z_{i,k}, P_i(0)$ & $1.0$/d, $72$h, $6.5$/d & Essential requirement, hard deadline, tight supply capacity \\
 Urgency & $x_0, \alpha, \varepsilon, \rho$ & $0.05, 1.2, 0.5\text{h}, 0.15$ & Hyperbolic bid escalation and relaxation rate \\
@@ -132,34 +158,56 @@ Liquidity & $\alpha_{\text{EMA}}, \pi_H$ & $0.25, 20\%$ & Local liquidity smooth
 }
 \end{table}
 
-\subsection{Discrete-Time Viability Kernel Formulation and Necessary Conditions}
+\subsection{Markovian State, Decision Problem, and Viability Conditions}
 
-Following discrete-time viability theory \citep{aubin1991viability,ivanov2026analytical}, we formalize the physical survival problem as a constrained controlled dynamical system. Let the global physical state at hour $t$ be $x(t) = (I(t), \Delta t(t)) \in \mathcal{X} = \mathbb{R}_{\ge 0}^{N \times M} \times \mathbb{Z}_{\ge 0}^{N \times M}$, where $I(t) = [I_{i,k}(t)]$ and $\Delta t(t) = [\Delta t_{i,k}(t)]$. The \emph{viability constraint set} (all-node survival domain) is
+Following discrete-time viability theory \citep{aubin1991viability,ivanov2026analytical}, we formalize the system using its complete time-augmented Markovian operational state at hour $t$, $s(t) = (s_{\text{phys}}(t), s_{\text{mkt}}(t), \omega(t), t) \in \mathcal{S}$:
+\begin{equation*}
+\begin{aligned}
+    s_{\text{phys}}(t) &= \big(I^{\text{lots}}(t),\, \Delta t(t),\, c^{\text{day}}(t),\, k(t),\, P^{\text{nom}}(t),\, \phi(t),\, \tau_{\text{last}}(t),\, R(t),\, \mathcal{G}(t),\, h(t)\big), \\
+    s_{\text{mkt}}(t) &= \big(b(t),\, a(t),\, C(t),\, M_{\text{loc}}(t),\, T(t)\big),
+\end{aligned}
+\end{equation*}
+where $I^{\text{lots}}(t)$ tracks FIFO-aged inventory lots, $\Delta t(t) \in \mathbb{Z}_{\ge 0}^{N \times M}$ denotes unmet deprivation clocks (determining the active surviving subset $\mathcal{V}(t) = \{i \in \mathcal{V} : \Delta t_{i,k}(t) < z_{i,k}\ \forall k\}$), $c^{\text{day}}(t)$ records intra-day cumulative consumption, $k(t) \in \mathcal{K}^N$ and $P^{\text{nom}}(t) \in \mathbb{R}_{\ge 0}^N$ record current produced items and unperturbed nominal production capacities (updated on reconfiguration and permanently zeroed on node outage), $\phi(t) \in \mathbb{R}_{>0}^N$ denotes active multiplicative supply-shock factors (defaulting to $1$, yielding effective capacity $P_i(t) \equiv P_i^{\text{eff}}(t) = P_i^{\text{nom}}(t)\,\phi_i(t)$ without contaminating $P_i^{\text{nom}}(t)$ across reconversions), $\tau_{\text{last}}(t)$ records each agent's last-reconfiguration step (governing cooldown eligibility), $R(t) = \{(k_i^{\text{target}}(t), \ell_i^{\text{rem}}(t))\}_{i \in \mathcal{V}}$ tracks in-progress internal reconversion targets and remaining hours (active in \emph{Adaptive Baseline} and \emph{Centralized Benchmark}), $\mathcal{G}(t)$ stores the current adjacency graph together with persistent referral contacts, $h(t) = t \bmod 24$ is the hour of day, $(b(t), a(t), C(t), M_{\text{loc}}(t), T(t))$ are the bid, ask, EMA commodity-liquidity scores $C(t)$ (entering $V_{j,m}^{\text{res}}$), local agent-level money scores $M_{\text{loc}}(t)$ (entering desire/purchase cues), and directional trust matrices, and including $(\omega(t), t)$ (where $\omega(t)$ tracks active exogenous shock schedules together with the per-agent shock application state) renders the transition operator autonomous even under scheduled temporary pulses. Let $\mathcal{V} = \{1, \dots, N\}$ denote the fixed initial population. The \emph{all-agent viability constraint set} is defined over $\mathcal{V}$:
 \begin{equation}
-    K = \left\{ (I, \Delta t) \in \mathcal{X} : \Delta t_{i,k} < z_{i,k} \;\;\forall i \in \mathcal{V},\; k \in \mathcal{K} \right\}.
+    K = \left\{ s \in \mathcal{S} : \Delta t_{i,k} < z_{i,k} \;\;\forall i \in \mathcal{V},\; k \in \mathcal{K} \right\}.
 \end{equation}
-At each step $t$, an admissible control $u(t) = \big(\{k_i(t)\}_{i \in \mathcal{V}},\, \{f_{ij,k}(t)\}_{(i,j)\in\mathcal{E}(t)},\, \mathcal{E}(t)\big) \in U(x(t))$ selects intra-domain production assignments, bilateral resource flows $f_{ij,k}(t) \ge 0$ bounded by available inventories and graph adjacency $\mathcal{E}(t)$, and local topology updates, inducing the state transition $x(t+1) \in F(x(t), u(t))$ under production, continuous consumption, and perishability/spoilage. The \emph{discrete-time viability kernel} $\mathrm{Viab}_F(K) \subseteq K$ is the largest subset of $K$ from which at least one viable control trajectory exists:
+Thus, if any agent $i \in \mathcal{V}$ reaches $\Delta t_{i,k}(t) \ge z_{i,k}$ and leaves $\mathcal{V}(t)$, the system permanently exits $K$. At each step $t$, an admissible control $u(t) = \big(\{k_i(t)\}_{i \in \mathcal{V}(t)},\, \{f_{ij,k}(t)\}_{(i,j)\in\mathcal{E}(t)},\, \mathcal{E}(t)\big) \in U(s(t))$ and exogenous stochastic disturbance $\xi_t$ (capturing all random draws in graph/endowment initialization, agent ordering, tie-breaking, and $\mathrm{Bernoulli}(p_{\text{sw}})$ switching) induce the stochastic transition $s(t+1) = F(s(t), u(t), \xi_t)$. The finite-horizon \emph{probabilistic viability kernel} $\mathrm{Viab}_F^{\alpha}(K; T) \subseteq K$ at risk level $\alpha \in (0, 1)$ is
 \begin{equation}
-    \mathrm{Viab}_F(K) = \left\{ x(0) \in K : \exists\, (x(t), u(t))_{t \ge 0} \text{ with } u(t) \in U(x(t)),\; x(t+1) \in F(x(t),u(t)),\; x(t) \in K \;\;\forall t \ge 0 \right\}.
+    \mathrm{Viab}_F^{\alpha}(K; T) = \left\{ s(0) \in K : \exists\, \pi \in \Pi_{\text{local}} \text{ s.t. } \mathbb{P}\big(s(t) \in K \;\;\forall t \in \{0,\dots,T\}\big) \ge 1 - \alpha \right\}.
 \end{equation}
-Because exact computation of $\mathrm{Viab}_F(K)$ in $2NM = 300$ dimensions (at $N=30, M=5$) is intractable, we establish an analytical outer bound (necessary conditions for $x(0) \in \mathrm{Viab}_F(K)$) and evaluate closed-loop trajectory retention inside $K$ via simulation.
+Because exact computation of $\mathrm{Viab}_F^{\alpha}(K; T)$ (\emph{all-agent viability}, preserving $\Delta t_{i,k}(t) < z_{i,k}$ for every node simultaneously) over $\mathcal{S}$ is intractable at $N=30, M=5$, we separate \emph{all-agent viability} and individual \emph{operational safety} ($\Delta t_{i,k}(t) < z_{i,k}$) from \emph{population resilience}, formulating the finite-horizon decentralized control objective over $\Pi_{\text{local}}$ as:
+\begin{equation}
+    \max_{\pi \in \Pi_{\text{local}}} \; \mathbb{E}\big[|\mathcal{V}(T)| / N\big] \quad \text{subject to } s(t+1) = F\big(s(t), \pi(s_{\text{loc}}(t)), \xi_t\big) \text{ and } u(t) \in U(s(t)).
+\end{equation}
+Algorithm~\ref{alg:ctrl} is explicitly designed as a local heuristic for population resilience rather than an approximate solver for $\mathrm{Viab}_F^{\alpha}(K; T)$. Let $\mathcal{V}_k(t) = \{i \in \mathcal{V}(t) : k_i(t) = k,\, P_i(t) > 0\}$ denote the active producers of resource $k$, $I_k(t) = \sum_{i \in \mathcal{V}(t)} I_{i,k}(t)$ the aggregate network inventory of $k$, and $C_k^{\text{tot}}(T_d)$ the cumulative physical consumption of $k$ across the network over $T_d$ days. Assuming $\Delta t_{i,k}(0) = 0$ for all $i \in \mathcal{V}, k \in \mathcal{K}$, we first link clock resets to irrevocable physical consumption and then establish elementary necessary aggregate and local feasibility conditions.
 
-\begin{proposition}[Necessary Cumulative Flow and Local Reachability Conditions for $x(0) \in \mathrm{Viab}_F(K)$]
-For a closed network of $N(t) = |\mathcal{V}(t)|$ alive agents with uniform daily requirement $q = 1$ per item $k \in \mathcal{K}$ and active producer set $\mathcal{V}_k(t)$, membership in $\mathrm{Viab}_F(K)$ over a horizon of $T_d$ days requires:
+\begin{lemma}[Conservation of Secured Consumption under Day-End Survival]
+For any essential item $k$ and any agent $i$ that remains alive through the end-of-day consumption step ($h=23$) of day $d$ (in particular, along any trajectory satisfying $s(t) \in K$ throughout day $d$), every daily reset of $\Delta t_{i,k}$ ($\mathbb{I}_{\text{sec},i,k}(t) = 1$) induces an irrevocable physical consumption of at least $q_{i,k}$ units over day $d$, with zero double-counting across days.
+\end{lemma}
+\begin{proof}
+Whenever $\mathbb{I}_{\text{sec},i,k}(t) = 1$, $c^{\text{day}}_{i,k}(t^+) + I^{\text{post}}_{i,k}(t) \ge q_{i,k} - 10^{-9}$. By definition of the tradable-surplus guard, no bilateral trade or mutual-aid transfer can reduce $I_{i,k}$ below $q_{i,k} - c^{\text{day}}_{i,k}(t^+)$ for the remainder of day $d$. Because agent $i$ survives to $h = 23$, the EOD residual deduction executes on $i$ and physically removes $\min\{I^{\text{post}}_{i,k}(t),\, q_{i,k} - c^{\text{day}}_{i,k}(t^+)\}$ from inventory before resetting $c^{\text{day}}_{i,k} \leftarrow 0$. Hence total physical consumption on day $d$ equals $q_{i,k}$, and no unit counted toward $q_{i,k}$ remains in $I_{i,k}$ at day $d+1$.
+\end{proof}
+
+\begin{proposition}[Necessary Full-Demand, Deadline-Window, and Local Isolation Conditions]
+For a closed network starting from $s(0) \in K$ with $\Delta t_{i,k}(0) = 0$, daily requirement $q = 1$ per item $k \in \mathcal{K}$, initial stock $I_k(0)$, realized effective daily output $P_i(24d) = P_i^{\text{nom}}(24d)\,\phi_i(24d)$ (accounting for reconversions and shock multipliers active on day $d$), and cumulative spoilage/expiry losses $\Lambda_k(T_d) \ge 0$ over $T_d$ days:
 \begin{enumerate}
-    \item \emph{Cumulative Flow Feasibility:} starting from total network stock $I_k(0) = \sum_{i \in \mathcal{V}(0)} I_{i,k}(0)$ and cumulative spoilage/expiry losses $\Lambda_k(T_d) \ge 0$,
+    \item \emph{Full-Demand Feasibility ($s(t) \in K$ with daily physical consumption):} satisfying physical consumption $q$ every day for all $N$ agents in $\mathcal{V}$ requires
     \[
-        I_k(0) + \sum_{d=0}^{T_d-1}\sum_{i \in \mathcal{V}_k(24d)} P_i(24d) - \Lambda_k(T_d) \ge \sum_{d=0}^{T_d-1} N(24d)\,q;
+        I_k(0) + \sum_{d=0}^{T_d-1}\sum_{i \in \mathcal{V}_k(24d)} P_i(24d) - \Lambda_k(T_d) \ge T_d\,N\,q.
     \]
-    \item \emph{Local Reachability:} every non-producing node $i \notin \mathcal{V}_k(t)$ with $I_{i,k}(t) < q$ must remain connected to at least one path of active suppliers within deadline horizon $z_{i,k}$.
+    \item \emph{Deadline-Window Viability ($s(0) \in \mathrm{Viab}_F^{\alpha}(K; T)$):} under deadline $z_{i,k} = 72$h, remaining in $K$ ($\mathcal{V}(t) = \mathcal{V}$) over $T_d \ge 3$ days requires
+    \[
+        I_k(0) + \sum_{d=0}^{T_d-1}\sum_{i \in \mathcal{V}_k(24d)} P_i(24d) - \Lambda_k(T_d) \ge \left\lfloor \frac{T_d}{3} \right\rfloor N q.
+    \]
+    \item \emph{Local Isolation Exit:} let $\mathcal{K}_{\text{prod}}(i) = \{k' \in \mathcal{K} : \text{type}(k') = \text{type}(k_i(t))\}$ be agent $i$'s admissible intra-domain production set. If an agent $i \in \mathcal{V}(t)$ lacks a resource $k \notin \mathcal{K}_{\text{prod}}(i)$ ($I_{i,k}(t) = 0$) and remains topologically isolated ($\mathcal{N}_i(\tau) = \emptyset$ for $\tau \ge t$), the trajectory exits $K$ within at most $z_{i,k}$ hours of the first unsatisfied daily requirement (i.e., if the current day's requirement $q_{i,k}$ is not already satisfied, within at most $z_{i,k}$ hours from $t$; otherwise within at most $z_{i,k}$ hours from the next day's unsatisfied requirement).
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-Over $T_d$ days, total network inventory of item $k$ satisfies the mass-balance identity $I_k(24T_d) = I_k(0) + \sum_{d=0}^{T_d-1}\sum_{i \in \mathcal{V}_k(24d)} P_i(24d) - C_k^{\text{tot}}(T_d) - \Lambda_k(T_d) \ge 0$, where $C_k^{\text{tot}}(T_d) \ge \sum_{d=0}^{T_d-1} N(24d)\,q$ is required for all alive agents to fulfill daily demand and remain in $K$. Violating the cumulative inequality implies $I_k(24T_d) < 0$, a contradiction; in particular, any persistent daily deficit $\sum_{i \in \mathcal{V}_k} P_i < N q$ exhausts any finite initial stock $I_k(0)$ in finite time, forcing the trajectory to exit $K$. Independently of aggregate supply, if an agent $i \notin \mathcal{V}_k(t)$ becomes topologically isolated ($\mathcal{N}_i(t) = \emptyset$) with $I_{i,k}(t) = 0$, no bilateral trade can replenish $k$, so $\Delta t_{i,k}$ increments by $1$ per hour until $\Delta t_{i,k} = z_{i,k}$, exiting $K$.
+Part~(1) follows from the $T_d$-day mass-balance identity $I_k(24T_d) = I_k(0) + \sum_{d=0}^{T_d-1}\sum_{i \in \mathcal{V}_k(24d)} P_i(24d) - C_k^{\text{tot}}(T_d) - \Lambda_k(T_d) \ge 0$, since daily physical consumption for all $N$ agents in $\mathcal{V}$ requires $C_k^{\text{tot}}(T_d) \ge T_d N q$. For Part~(2), suppose $s(t) \in K$ for all $t \in \{0, \dots, 24T_d - 1\}$, so $|\mathcal{V}(t)| = N$ and every agent survives through $h=23$ on every day $d \in \{0, \dots, T_d-1\}$. Because the simulator resets $\Delta t_{i,k}$ at every hour in which the current-day requirement is covered, we select one representative reset instant per distinct reset day (e.g., the earliest reset hour on day $d$, since the tradable-surplus guard preserves coverage through $h=23$ of that day). Let $0 \le t_1 < t_2 < \dots < t_m \le 24T_d - 1$ denote these $m$ representative hourly reset instants for fixed $i \in \mathcal{V}$ and essential item $k$. Starting from $\Delta t_{i,k}(0) = 0$ with $+1$/h increments on non-reset hours, maintaining $\Delta t_{i,k}(t) < z_{i,k} = 72$ over $\{0, \dots, 24T_d - 1\}$ requires: (a) $t_1 \le 71$ (otherwise $\Delta t_{i,k}$ reaches $72$ by hour $t=71$), (b) $t_{j+1} - t_j \le 72$ hours for all $j = 1, \dots, m-1$ (otherwise $72$ consecutive hours elapse without a reset before $t_{j+1}$), and (c) $(24T_d - 1) - t_m \le 71$, i.e., $t_m \ge 24T_d - 72$. Combining these inequalities gives $24T_d - 72 \le t_m = t_1 + \sum_{j=1}^{m-1}(t_{j+1} - t_j) \le 71 + 72(m - 1) = 72m - 1$, hence $72m \ge 24T_d - 71$, so $m \ge \lceil (24T_d - 71)/72 \rceil = \lfloor T_d/3 \rfloor$ for every integer $T_d \ge 3$. Because each of the $m \ge \lfloor T_d/3 \rfloor$ representative resets corresponds to a distinct day and $i$ remains alive through $h=23$ on every day, Lemma~1 applies with zero double-counting across days, yielding $C_k^{\text{tot}}(T_d) \ge \lfloor T_d/3 \rfloor N q$. Part~(3) follows because $k \notin \mathcal{K}_{\text{prod}}(i)$ prevents intra-domain switching to $k$ and $\mathcal{N}_i(\tau) = \emptyset$ prevents bilateral trade, so once $i$'s current-day requirement is unsatisfied ($c^{\text{day}}_{i,k} + I^{\text{post}}_{i,k} < q_{i,k}$), $\Delta t_{i,k}$ increments by $1$/h without reset until $\Delta t_{i,k} = z_{i,k}$.
 \end{proof}
 
 \begin{remark}[Partial-Observability Exit and Herd-Switching Instability]
-Even when $x(0) \in \mathrm{Viab}_F(K)$ (so a full-information centralized selector could keep $x(t) \in K$), decentralized agents observe only their 1-hop neighborhood $\{i\} \cup \mathcal{N}_i(t)$ and cannot directly evaluate global feasibility. When multiple neighboring nodes observe the same local deficit $\max_{j \in \{i\}\cup\mathcal{N}_i(t)} \Delta t_{j,k}/z_{j,k} \ge \theta_{\text{urg}}$ and switch production simultaneously without anti-herding coordination, the active producer count $n_k(t)$ overshoots while the abandoned item $k'$ experiences a synchronized supply collapse, inducing persistent oscillations in $a_{i,k}(t)$, inflating spatial price dispersion, and driving trajectories out of $K$.
+The probabilistic kernel $\mathrm{Viab}_F^{\alpha}(K; T)$ serves strictly as a theoretical all-agent survival reference and Proposition~1 provides necessary (rather than sufficient) viability conditions, whereas Algorithm~\ref{alg:ctrl} is a local heuristic evaluated empirically by expected surviving fraction $\mathbb{E}[|\mathcal{V}(T)|]/N$ (making no guarantee of $K$-membership; indeed, full 30/30 cohort survival under \emph{Damped FB} occurs in 3/30 Baseline, 1/30 Productivity Shock, 1/30 Link Failure, and 0/30 Famine/Capacity Outage runs). Even when $s(0) \in \mathrm{Viab}_F^{\alpha}(K; T)$, decentralized agents observe only $\{i\} \cup \mathcal{N}_i(t)$. When multiple neighboring nodes observe the same local deficit $\max_{j \in \{i\}\cup\mathcal{N}_i(t)} \Delta t_{j,k}/z_{j,k} \ge \theta_{\text{urg}}$ and switch production simultaneously without anti-herding coordination, the active producer count $n_k(t)$ overshoots while the abandoned item $k'$ experiences a synchronized supply collapse, inducing persistent oscillations in $a_{i,k}(t)$, inflating spatial price dispersion, and driving trajectories out of $K$. In this computational study, the suppression of these herd-switching oscillations by anti-herding damping is established empirically via controlled simulations rather than a closed-form Lyapunov-type stability proof, which remains an open theoretical direction.
 \end{remark}
 
 % =====================================================================
@@ -167,21 +215,21 @@ Even when $x(0) \in \mathrm{Viab}_F(K)$ (so a full-information centralized selec
 \label{sec:control}
 % =====================================================================
 
-We compare five control architectures operating on the same underlying physical plant:
+We compare five control architectures operating on the same underlying physical plant, all sharing the exact same baseline mutual-aid rule, with trade-triggered referrals active across all decentralized architectures:
 \begin{enumerate}
-    \item \textbf{Reactive (\texttt{decentralized\_reactive}):} Local bilateral exchange, EMA liquidity valuation, and local ask consensus on a fixed sparse graph ($c=4$), without production reconfiguration or mutual aid.
+    \item \textbf{Reactive (\texttt{decentralized\_reactive}):} Local bilateral exchange, EMA liquidity valuation, local ask consensus, mutual aid, and trade-triggered referrals ($c=4$), without production reconfiguration or proactive degree healing.
     \item \textbf{Adaptive Baseline (\texttt{decentralized\_adaptive}):} Adds the simulator's built-in slow reconversion heuristic and local crisis mutual aid.
     \item \textbf{Undamped Feedback (\texttt{undamped\_feedback}):} Applies our local feedback controller restricted to intra-domain switching ($\mathcal{K}_G \leftrightarrow \mathcal{K}_G$, $\mathcal{K}_S \leftrightarrow \mathcal{K}_S$), but without the neighborhood anti-herding check and with aggressive gains ($\theta_{\text{urg}} = 0.25$, $T_{\text{cool}} = 12$h, $p_{\text{sw}} = 1.0$).
     \item \textbf{Damped Intra-Domain Feedback (\texttt{decentralized\_feedback}, Proposed):} Enforces intra-domain switching ($\mathcal{K}_G \leftrightarrow \mathcal{K}_G$, $\mathcal{K}_S \leftrightarrow \mathcal{K}_S$), neighborhood anti-herding checks, hysteresis cooldown, and probabilistic damping (parameters listed in Table~\ref{tab:ctrl_params}).
-    \item \textbf{Centralized Benchmark (\texttt{centralized\_benchmark}):} Idealized full-information coordination on a complete graph ($|\mathcal{N}_i| = N-1$) with global reference-price broadcasting, serving as a full-information reference benchmark.
+    \item \textbf{Centralized Benchmark (\texttt{centralized\_benchmark}):} Idealized full-information coordination on a complete graph ($|\mathcal{N}_i| = N-1$, bypassing referrals) with global reference-price broadcasting and the simulator's internal reconversion heuristic enabled, serving as a rich full-information reference benchmark.
 \end{enumerate}
 
-When switching from item $k_i$ to $k^*$, production rate is scaled by $P_i \leftarrow P_i (v_{k_i}^0 / v_{k^*}^0)$ (rounded to integers) to preserve approximate daily output value across heterogeneous base valuations. For each agent $i$ and resource $k$, the local feedback signals are defined strictly over the closed 1-hop neighborhood $\{i\} \cup \mathcal{N}_i(t)$ as
+When switching from item $k_i$ to $k^*$, production rate is updated as $P_i \leftarrow \max\big(1,\, \operatorname{round}(P_i v_{k_i}^0 / v_{k^*}^0)\big)$ (using Python round-half-to-even) to preserve approximate daily output value across heterogeneous base valuations. For each agent $i$ and resource $k$, the local feedback signals are defined strictly over the closed 1-hop neighborhood $\{i\} \cup \mathcal{N}_i(t)$ as
 \begin{equation}
     u_{i,k}^{\text{loc}}(t) = \max_{j \in \{i\} \cup \mathcal{N}_i(t)} \frac{\Delta t_{j,k}(t)}{z_{j,k}}, \qquad
     S_{i,k}^{\text{loc}}(t) = \sum_{j \in \{i\} \cup \mathcal{N}_i(t)} I_{j,k}(t).
 \end{equation}
-Note that 2-hop topology healing operates strictly within an agent's connected component: it can repair local degree deficits when at least one active neighbor $j \in \mathcal{N}_i(t)$ exists, but cannot reconnect an already isolated node ($\mathcal{N}_i(t) = \emptyset$) or bridge disconnected graph components. Each healing query to neighbor $j$ and 2-hop candidate inspection is counted in the cumulative communication message tally. Algorithm~\ref{alg:ctrl} details the per-step distributed control law, and Table~\ref{tab:ctrl_params} summarizes all controller parameters.
+Note that 2-hop topology healing operates strictly within an agent's connected component: it can repair local degree deficits when at least one active neighbor $j \in \mathcal{N}_i(t)$ exists, but cannot reconnect an already isolated node ($\mathcal{N}_i(t) = \emptyset$) or bridge disconnected graph components. Two-hop healing queries are tracked separately from the neighborhood trading query load (\emph{Query Load}, Section~\ref{sec:design}). Algorithm~\ref{alg:ctrl} details the per-step distributed control law, and Table~\ref{tab:ctrl_params} summarizes all controller parameters.
 
 \begin{table}[htbp]
 \centering
@@ -191,7 +239,7 @@ Note that 2-hop topology healing operates strictly within an agent's connected c
 \toprule
 \textbf{Mechanism} & \textbf{Parameter} & \textbf{Value} \\
 \midrule
-2-Hop Topology Healing & Target alive degree $k_{\text{target}}$ / degree cap $c_{\text{cap}}$ & $4$ / $15$ \\
+2-Hop Topology Healing & Target alive degree $k_{\text{target}}$ / degree cap $c_{\text{cap}}$ & $4$ / $12$ \\
 Reconfiguration Trigger & Neighbor urgency threshold $\theta_{\text{urg}}$ / max target stock $S_{\max}^{\text{target}}$ & $0.40$ / $1.5$ \\
 Source Readiness & Self urgency ceiling $u_{\max}^{\text{self}}$ / min local surplus $S_{\min}^{\text{surplus}}$ & $0.15$ / $4.0$ \\
 Anti-Herding Damping & Hysteresis cooldown $T_{\text{cool}}$ / switching probability $p_{\text{sw}}$ & $24$h / $0.35$ \\
@@ -207,20 +255,35 @@ Technological Constraint & Intra-domain only ($\mathcal{K}_G \leftrightarrow \ma
 \begin{algorithmic}[1]
 \State \textbf{Input:} Local alive neighbors $\mathcal{N}_i(t)$, inventories $I_{j,k}(t)$, deprivation ratios $\Delta t_{j,k}/z_{j,k}$ for $j \in \{i\} \cup \mathcal{N}_i(t)$
 \If{$|\mathcal{N}_i(t)| < k_{\text{target}}$ and $|\mathcal{N}_i(t)| < c_{\text{cap}}$} \Comment{Actuator 1: 2-Hop Topology Healing}
-    \State Query an alive neighbor $j \in \mathcal{N}_i(t)$ for a 2-hop alive contact $w \in \mathcal{N}_j(t) \setminus (\{i\} \cup \mathcal{N}_i(t))$
-    \If{such $w$ exists with $|\mathcal{N}_w(t)| < c_{\text{cap}}$} add undirected edge $(i, w)$ \EndIf
+    \State Select an alive neighbor $j \in \mathcal{N}_i(t)$ possessing an eligible 2-hop alive contact $w \in \mathcal{N}_j(t) \setminus (\{i\} \cup \mathcal{N}_i(t))$ with $|\mathcal{N}_w(t)| < c_{\text{cap}}$
+    \If{such $(j, w)$ exists} add undirected edge $(i, w)$ \EndIf
 \EndIf
 \If{$(t - t_i^{\text{last}}) \ge T_{\text{cool}}$ and $P_i(t) > 0$} \Comment{Actuator 2: Damped Intra-Domain Reconfiguration}
     \State Compute local max urgency $u_{i,k}^{\text{loc}}$ and local stock $S_{i,k}^{\text{loc}}$ over $\{i\} \cup \mathcal{N}_i(t)$
     \If{$u_{i,k_i}^{\text{loc}} < u_{\max}^{\text{self}}$ and $S_{i,k_i}^{\text{loc}} \ge S_{\min}^{\text{surplus}}$}
-        \State Let $\mathcal{F}_i = \{k \neq k_i : \text{type}(k) = \text{type}(k_i),\, k \notin \{k_j : j \in \mathcal{N}_i(t)\},\, u_{i,k}^{\text{loc}} \ge \theta_{\text{urg}},\, S_{i,k}^{\text{loc}} \le S_{\max}^{\text{target}}\}$
+        \State Let $\mathcal{P}_i^{\mathrm{active}}(t) = \{k_j : j \in \{i\} \cup \mathcal{N}_i(t),\; j \text{ alive},\; P_j(t) > 0\}$ and $\mathcal{F}_i = \{k \neq k_i : \text{type}(k) = \text{type}(k_i),\, k \notin \mathcal{P}_i^{\mathrm{active}}(t),\, u_{i,k}^{\text{loc}} \ge \theta_{\text{urg}},\, S_{i,k}^{\text{loc}} \le S_{\max}^{\text{target}}\}$
         \If{$\mathcal{F}_i \neq \emptyset$ and $\text{Bernoulli}(p_{\text{sw}}) = 1$}
-            \State Select $k^* = \arg\max_{k \in \mathcal{F}_i} u_{i,k}^{\text{loc}}$; set $P_i \leftarrow P_i (v_{k_i}^0 / v_{k^*}^0),\; k_i \leftarrow k^*,\; t_i^{\text{last}} \leftarrow t$
+            \State Select $k^* = \arg\max_{k \in \mathcal{F}_i} u_{i,k}^{\text{loc}}$; set $P_i \leftarrow \max\!\big(1, \operatorname{round}(P_i\, v_{k_i}^0 / v_{k^*}^0)\big),\; k_i \leftarrow k^*,\; t_i^{\text{last}} \leftarrow t$
         \EndIf
     \EndIf
 \EndIf
 \end{algorithmic}
 \end{algorithm}
+
+% =====================================================================
+\section{Structural Properties and Computational Complexity}
+\label{sec:properties}
+% =====================================================================
+
+Before turning to the computational study, we establish five structural properties of Algorithm~\ref{alg:ctrl} directly from its definition and the plant dynamics.
+
+\begin{enumerate}
+    \item \textbf{Local Implementability:} Every decision of agent $i$ at step $t$---computing $u_{i,k}^{\text{loc}}(t)$ and $S_{i,k}^{\text{loc}}(t)$, checking $\mathcal{F}_i$, and querying a 2-hop candidate $w \in \mathcal{N}_j(t)$---uses exclusively 1-hop ($\{i\} \cup \mathcal{N}_i(t)$) and 2-hop ($\mathcal{N}_j(t)$) neighborhood information, with zero global state access.
+    \item \textbf{Technological Domain Invariance:} Because candidate set $\mathcal{F}_i$ enforces $\text{type}(k) = \text{type}(k_i)$, the partition $(\mathcal{K}_G, \mathcal{K}_S)$ is invariant along every trajectory: $k_i(t) \in \mathcal{K}_G \iff k_i(0) \in \mathcal{K}_G$ and $k_i(t) \in \mathcal{K}_S \iff k_i(0) \in \mathcal{K}_S$ for all $t \ge 0$.
+    \item \textbf{Linear Neighborhood Query Scaling:} Under fixed resource count $M$, per-search contact budget $c$, target degree $k_{\text{target}}$, and degree cap $c_{\text{cap}}$, each alive agent issues $O(M \cdot c)$ trading contact queries (up to $c$ contacts per wanted item) and at most $O(k_{\text{target}} \cdot c_{\text{cap}})$ 2-hop healing inspections per hour, yielding $O(N \cdot (M c + k_{\text{target}} c_{\text{cap}})) = O(N)$ per-step query complexity across $N$ agents (note that \texttt{heal\_count} logs created edges rather than inspection counts, and actual transmitted messages are not directly instrumented), versus $O(N^2)$ for complete-graph centralized matching. Note also that while Algorithm~\ref{alg:ctrl} is a strictly local-information policy, the Python implementation of \texttt{DistributedFeedbackController} processes agent decisions sequentially via an explicit \texttt{agent\_order} sequence over \texttt{engine.states} (keeping \texttt{states[i].agent\_id == i} invariant, without altering the underlying \texttt{SimulationEngine} trading/consumption loop order). An exploratory $10$-seed controller-order sensitivity check under \emph{Famine Pulse (4d)} (\texttt{seed} $\in \{100, \dots, 109\}$) yields $74.7 \pm 14.6\%$ survival ($\text{CV}=0.132$, $1.0$ mean switches) under fixed forward ordering, $66.0 \pm 17.6\%$ ($\text{CV}=0.180$, $1.1$ switches) under reverse ordering, and $70.7 \pm 18.4\%$ ($\text{CV}=0.142$, $1.5$ switches) under per-step random permutation (archived in \texttt{ejor\_order\_sensitivity.csv} via \texttt{scripts/run\_ejor\_order\_sensitivity.py})---showing that the results exhibit controller-order sensitivity (up to $8.7$ percentage points across orderings), although the qualitative conclusions remain broadly consistent across the examined configurations and consistently outperform \emph{Reactive} control ($44.7\%$) on the same seed block.
+    \item \textbf{Local Degree Recovery Property:} In \texttt{feedback\_controller.py}, the degree cap is $c_{\text{cap}} = \max(k_{\text{target}}, 12, 3k_{\text{init}})$ (equal to $12$ at baseline $k_{\text{init}}=4$). Because Algorithm~\ref{alg:ctrl} executes sequentially across alive agents, checking $|\mathcal{N}_i(t)| < c_{\text{cap}}$ before activating initiator $i$ and $|\mathcal{N}_w(t)| < c_{\text{cap}}$ before admitting target $w$, any graph satisfying $|\mathcal{N}_v(0)| \le c_{\text{cap}}$ for all $v \in \mathcal{V}$ preserves $|\mathcal{N}_v(t)| \le c_{\text{cap}}$ for all $t \ge 0$; furthermore, if an alive node $i$ satisfies $|\mathcal{N}_i(t)| < \min(k_{\text{target}}, c_{\text{cap}})$ and possesses a neighbor $j \in \mathcal{N}_i(t)$ with a 2-hop contact $w \in \mathcal{N}_j(t) \setminus (\{i\} \cup \mathcal{N}_i(t))$ satisfying $|\mathcal{N}_w(t)| < c_{\text{cap}}$, one pass of Algorithm~\ref{alg:ctrl} strictly increases $|\mathcal{N}_i(t)|$ by at least $1$.
+    \item \textbf{Topological Recovery Scope:} Conversely, 2-hop healing repairs local degree deficits only within an agent's connected component ($|\mathcal{N}_i(t)| \ge 1$); it cannot reconnect an isolated node ($\mathcal{N}_i(t) = \emptyset$) or bridge disconnected graph components.
+\end{enumerate}
 
 % =====================================================================
 \section{Experimental Design, Disturbances, and Metrics}
@@ -240,12 +303,12 @@ To evaluate control performance, we measure five system-level metrics:
 \begin{enumerate}
     \item \emph{Final Viability / Survival Rate:} $100 \cdot |\mathcal{V}(T)| / N$ (\%);
     \item \emph{Throughput (Trades/h):} mean number of bilateral trades completed per hour over the $960$-step horizon;
-    \item \emph{Spatial Price Consensus Error (CV):} survivor-conditioned time-averaged coefficient of variation of ask prices $a_{i,k}(t)$ across alive agents $\mathcal{V}(t)$, averaged over items (set to $0$ when $|\mathcal{V}(t)| < 2$);
-    \item \emph{Mean Viability Margin:} survivor-conditioned average distance from the hard deprivation boundary, $1 - \frac{1}{T}\sum_{t=0}^{T-1}\text{mean}_{i\in\mathcal{V}(t),k}(\Delta t_{i,k}(t)/z_{i,k}) \in [0, 1]$ (to be interpreted jointly with survival rate because failing nodes leave $\mathcal{V}(t)$);
-    \item \emph{Total Communication Messages:} cumulative per-step neighbor queries and 2-hop healing checks ($O(N \cdot c)$ per step in distributed modes vs.\ $O(N^2)$ in centralized mode).
+    \item \emph{Spatial Price Consensus Error (CV):} survivor-conditioned time-averaged coefficient of variation of ask prices $a_{i,k}(t)$ across alive agents $\mathcal{V}(t)$, averaged over items; steps with $|\mathcal{V}(t)| < 2$ are undefined (\texttt{NaN}) and excluded from the temporal average. Note that CV measures spatial \emph{price agreement} rather than allocative efficiency or fundamental price accuracy; in particular, \emph{Centralized Benchmark} has $\text{CV}=0.000$ by construction because all agents share global reference prices;
+    \item \emph{Mean Viability Margin:} survivor-conditioned average distance from the hard deprivation boundary over steps $\mathcal{T}_+ = \{t : |\mathcal{V}(t)| \ge 1\}$ (\texttt{NaN} steps with $|\mathcal{V}(t)| = 0$ excluded), defined as $1 - |\mathcal{T}_+|^{-1}\sum_{t \in \mathcal{T}_+}\text{mean}_{i\in\mathcal{V}(t),k}(\Delta t_{i,k}(t)/z_{i,k}) \in [0, 1]$ (read jointly with cohort-wide \emph{Final Survival Rate});
+    \item \emph{Nominal Neighborhood Query-Load Proxy (Query Proxy):} cumulative per-step nominal neighborhood search load ($|\mathcal{V}(t)|\cdot c$ in distributed modes vs.\ $|\mathcal{V}(t)|(|\mathcal{V}(t)|-1)$ in complete-graph centralized mode), excluding bilateral offer payloads, multi-item contact calls, and 2-hop healing checks. Note that \emph{Centralized Sparse} counts only its sparse trading queries ($|\mathcal{V}(t)|\cdot c$) and omits the external global state-collection overhead required to read all $N$ agents' states.
 \end{enumerate}
 
-Paired differences across the $30$ matched seeds are tested via two-sided Wilcoxon signed-rank tests (SciPy, \texttt{zero\_method="wilcox"}) with Holm--Bonferroni family-wise error correction applied within each scenario-metric family ($m = 4$ planned contrasts comparing Damped Feedback against the four baselines) and matched-pairs rank-biserial correlation ($r_{\text{rb}}$). All stochastic draws (network generation, agent ordering, tie-breaking, and switching probabilities) use deterministic per-seed NumPy pseudo-random generators (\texttt{seed} $\in \{100, \dots, 129\}$ for the main campaign). Scalability is evaluated on an independent $10$-seed sweep across $N \in \{30, 60, 120, 200\}$ ($120$ simulations), complemented by $40$ transient trajectory runs and $90$ controller-gain sensitivity runs under \emph{Famine Pulse (4d)}.
+A three-tier inferential hierarchy is adopted across the $30$ matched seeds to distinguish primary comparisons, secondary analyses, and exploratory evidence: (i) \emph{primary confirmatory contrasts} (Table~\ref{tab:ejor_contrasts}), (ii) \emph{secondary component ablation} (Table~\ref{tab:ejor_ablation}), and (iii) \emph{exploratory robustness and topology generalization} (Tables~\ref{tab:ejor_scale}, \ref{tab:ejor_sens}, and \ref{tab:ejor_sparse_er}). All contrasts are tested uniformly via \texttt{recompute\_paper1\_stats.paired\_wilcoxon\_pvalue} (two-sided paired Wilcoxon signed-rank asymptotic normal approximation with zero-difference exclusion, tie correction, and $0.5$ continuity correction, matching our execution environment recorded in \texttt{MANIFEST.json}) with Holm--Bonferroni family-wise error correction applied within each scenario-metric family ($m = 4$ primary contrasts per scenario) and matched-pairs rank-biserial correlation ($r_{\text{rb}}$). Full per-contrast diagnostics---including non-zero pair counts, tie-group counts, Student-$t$ 95\% CIs ($t_{0.975,29}=2.045$), and $10{,}000$-resample paired bootstrap 95\% CIs (\texttt{seed=42})---are archived in \texttt{ejor\_statistical\_audit.csv} and confirm the same directional conclusions. All decentralized architectures share the same initial sparse Watts--Strogatz graph $\mathcal{G}(0)$, agent endowments, and exogenous disturbance schedule per seed (\texttt{seed} $\in \{100, \dots, 129\}$ for the main campaign; \emph{Centralized Benchmark} intentionally starts on a complete graph, and downstream NumPy RNG streams diverge once switching/trading paths differ). Scalability is evaluated on an independent $10$-seed sweep across $N \in \{30, 60, 120, 200\}$ ($120$ simulations), complemented by $40$ transient trajectory runs and $90$ controller-gain sensitivity runs under \emph{Famine Pulse (4d)}.
 
 % =====================================================================
 \section{Results}
@@ -258,47 +321,47 @@ Table~\ref{tab:ejor_main} and Fig.~\ref{fig:ejor_main} summarize the 30-seed per
 
 \begin{table}[htbp]
 \centering
-\caption{Main Benchmark Results ($N=30$, $P=6.5$, 30 Matched Seeds per Cell; 750 Runs Total). Values report Mean $\pm$ SD for Survival and Mean for Throughput, Spatial Price Consensus CV, Viability Margin, and Total Communication Messages.}
+\caption{Main Benchmark Results ($N=30$, $P=6.5$, 30 Matched Seeds per Cell; 750 Runs Total). Values report Mean $\pm$ SD for Survival and Mean for Throughput, Spatial Price Consensus CV, Viability Margin, and Cumulative Neighborhood Query Load.}
 \label{tab:ejor_main}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrr}
 \toprule
-Scenario & Architecture & Survival (\%) & Trades/h & Consensus CV & Viability Margin & Total Msgs \\
+Scenario & Architecture & Survival (\%) & Trades/h & Consensus CV & Viability Margin & Query Load \\
 \midrule
 \multirow{5}{*}{Baseline Tight}
- & Reactive                 & $57.3 \pm 25.4$ & 1.50 & 0.076 & 0.971 & 90,355 \\
- & Adaptive Baseline        & $72.3 \pm 21.3$ & 1.73 & 0.103 & 0.962 & 101,868 \\
- & Undamped Feedback        & $67.1 \pm 17.5$ & 1.38 & 0.464 & 0.918 & 98,236 \\
- & \textbf{Damped FB (Ours)}& $\mathbf{90.4 \pm 6.7}$ & 1.92 & \textbf{0.058} & 0.977 & \textbf{109,720} \\
- & Centralized Benchmark    & $93.0 \pm 7.2$  & 2.02 & 0.000 & 0.976 & 785,034 \\
+ & Reactive                 & $89.0 \pm 6.7$  & 1.87 & 0.069 & 0.971 & 109,075 \\
+ & Adaptive Baseline        & $72.3 \pm 21.3$ & 1.73 & 0.103 & 0.966 & 101,868 \\
+ & Undamped Feedback        & $67.1 \pm 17.5$ & 1.26 & 0.464 & 0.907 & 98,236 \\
+ & \textbf{Damped FB (Ours)}& $\mathbf{90.4 \pm 6.7}$ & 1.90 & \textbf{0.058} & 0.974 & \textbf{109,720} \\
+ & Centralized Benchmark    & $93.0 \pm 7.2$  & 1.99 & 0.000 & 0.975 & 785,034 \\
 \midrule
 \multirow{5}{*}{Famine Pulse (4d, $-75\%$)}
- & Reactive                 & $4.1 \pm 10.0$  & 0.65 & 0.155 & 0.922 & 44,903 \\
- & Adaptive Baseline        & $43.8 \pm 28.8$ & 1.29 & 0.202 & 0.946 & 81,929 \\
- & Undamped Feedback        & $35.1 \pm 26.9$ & 0.99 & 0.449 & 0.903 & 75,439 \\
- & \textbf{Damped FB (Ours)}& $\mathbf{76.9 \pm 11.7}$& 1.67 & \textbf{0.135} & 0.967 & \textbf{98,791} \\
- & Centralized Benchmark    & $82.0 \pm 12.8$ & 1.82 & 0.000 & 0.970 & 677,483 \\
+ & Reactive                 & $56.3 \pm 29.7$ & 1.43 & 0.181 & 0.949 & 87,618 \\
+ & Adaptive Baseline        & $44.1 \pm 28.4$ & 1.32 & 0.205 & 0.949 & 80,538 \\
+ & Undamped Feedback        & $65.9 \pm 12.7$ & 1.48 & 0.192 & 0.947 & 94,141 \\
+ & \textbf{Damped FB (Ours)}& $\mathbf{76.7 \pm 11.9}$& 1.65 & \textbf{0.137} & 0.962 & \textbf{98,487} \\
+ & Centralized Benchmark    & $82.4 \pm 13.4$ & 1.80 & 0.000 & 0.969 & 678,896 \\
 \midrule
 \multirow{5}{*}{Productivity Shock ($3\times$)}
- & Reactive                 & $64.3 \pm 19.0$ & 1.54 & 0.070 & 0.972 & 93,244 \\
- & Adaptive Baseline        & $71.6 \pm 22.0$ & 1.72 & 0.117 & 0.961 & 101,188 \\
- & Undamped Feedback        & $67.3 \pm 16.3$ & 1.38 & 0.450 & 0.916 & 97,961 \\
- & \textbf{Damped FB (Ours)}& $\mathbf{90.6 \pm 5.3}$ & 1.92 & \textbf{0.060} & 0.978 & \textbf{109,755} \\
- & Centralized Benchmark    & $94.2 \pm 5.2$  & 2.04 & 0.000 & 0.978 & 793,482 \\
+ & Reactive                 & $89.8 \pm 6.8$  & 1.88 & 0.070 & 0.971 & 109,306 \\
+ & Adaptive Baseline        & $74.3 \pm 24.8$ & 1.72 & 0.112 & 0.963 & 101,764 \\
+ & Undamped Feedback        & $88.0 \pm 7.4$  & 1.84 & 0.066 & 0.973 & 107,704 \\
+ & \textbf{Damped FB (Ours)}& $\mathbf{90.6 \pm 5.3}$ & 1.90 & \textbf{0.060} & 0.974 & \textbf{109,755} \\
+ & Centralized Benchmark    & $95.1 \pm 4.2$  & 2.02 & 0.000 & 0.979 & 797,679 \\
 \midrule
 \multirow{5}{*}{Link Failure ($-75\%$)}
- & Reactive                 & $53.2 \pm 19.7$ & 1.43 & 0.079 & 0.968 & 86,270 \\
+ & Reactive                 & $84.6 \pm 7.2$  & 1.83 & 0.084 & 0.970 & 106,759 \\
  & Adaptive Baseline        & $72.7 \pm 15.6$ & 1.72 & 0.100 & 0.963 & 101,567 \\
- & Undamped Feedback        & $67.2 \pm 21.0$ & 1.37 & 0.413 & 0.918 & 97,129 \\
- & \textbf{Damped FB (Ours)}& $\mathbf{86.4 \pm 8.4}$ & 1.87 & \textbf{0.069} & 0.973 & \textbf{107,715} \\
- & Centralized Benchmark    & $93.0 \pm 7.2$  & 2.02 & 0.000 & 0.976 & 785,034 \\
+ & Undamped Feedback        & $67.2 \pm 21.0$ & 1.27 & 0.413 & 0.911 & 97,129 \\
+ & \textbf{Damped FB (Ours)}& $\mathbf{86.4 \pm 8.4}$ & 1.86 & \textbf{0.069} & 0.972 & \textbf{107,715} \\
+ & Centralized Benchmark    & $93.0 \pm 7.2$  & 1.99 & 0.000 & 0.975 & 785,034 \\
 \midrule
 \multirow{5}{*}{Capacity Outage ($-40\%$)}
- & Reactive                 & $3.9 \pm 8.6$   & 0.72 & 0.191 & 0.931 & 49,417 \\
- & Adaptive Baseline        & $17.3 \pm 20.6$ & 0.95 & 0.283 & 0.922 & 62,445 \\
- & Undamped Feedback        & $4.3 \pm 12.0$  & 0.69 & 0.466 & 0.878 & 52,173 \\
- & \textbf{Damped FB (Ours)}& $\mathbf{30.2 \pm 16.3}$& 1.07 & \textbf{0.244} & 0.931 & \textbf{68,243} \\
- & Centralized Benchmark    & $55.8 \pm 18.4$ & 1.29 & 0.000 & 0.929 & 508,270 \\
+ & Reactive                 & $16.6 \pm 18.6$ & 0.96 & 0.305 & 0.923 & 62,629 \\
+ & Adaptive Baseline        & $16.0 \pm 20.5$ & 0.94 & 0.320 & 0.922 & 61,243 \\
+ & Undamped Feedback        & $32.0 \pm 15.3$ & 1.01 & 0.309 & 0.926 & 70,610 \\
+ & \textbf{Damped FB (Ours)}& $\mathbf{32.0 \pm 17.7}$& 1.06 & \textbf{0.302} & 0.923 & \textbf{70,805} \\
+ & Centralized Benchmark    & $56.4 \pm 17.6$ & 1.27 & 0.000 & 0.923 & 508,058 \\
 \bottomrule
 \end{tabular}%
 }
@@ -307,7 +370,7 @@ Scenario & Architecture & Survival (\%) & Trades/h & Consensus CV & Viability Ma
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{Figure_1.png}
-    \caption{Multi-architecture benchmark across five disturbance regimes ($N=30$, 30 matched seeds): (a) final population viability / survival rate (Mean $\pm$ SD); (b) mean spatial price consensus error (CV), illustrating the herd-switching instability of undamped feedback versus damped intra-domain feedback.}
+    \caption{Multi-architecture benchmark across five disturbance regimes ($N=30$, 30 matched seeds): (a) final population survival rate (Mean $\pm$ SD); (b) mean spatial price consensus error (CV), illustrating the herd-switching instability of undamped feedback versus damped intra-domain feedback.}
     \label{fig:ejor_main}
 \end{figure}
 
@@ -321,73 +384,73 @@ Scenario & Architecture & Survival (\%) & Trades/h & Consensus CV & Viability Ma
 Scenario & Contrast & $\Delta$ Survival (pp, 95\% CI) & $r_{\text{rb}}$ & $p_{\text{Holm}}$ (Surv) & $\Delta$ CV & $p_{\text{Holm}}$ (CV) \\
 \midrule
 \multirow{4}{*}{Baseline Tight}
- & Feedback vs.\ Reactive    & $+33.11 \pm 9.85$ & $+1.00$ & $7.25\times 10^{-6}$ & $-0.0176$ & $1.97\times 10^{-4}$ \\
- & Feedback vs.\ Adaptive    & $+18.11 \pm 8.16$ & $+0.80$ & $5.90\times 10^{-4}$ & $-0.0448$ & $1.02\times 10^{-4}$ \\
- & Feedback vs.\ Undamped    & $+23.33 \pm 6.72$ & $+0.97$ & $1.57\times 10^{-5}$ & $-0.4057$ & $7.30\times 10^{-6}$ \\
- & Feedback vs.\ Centralized & $-2.56 \pm 3.58$  & $-0.34$ & $0.152$              & $+0.0584$ & $7.30\times 10^{-6}$ \\
+ & Feedback vs.\ Reactive    & $+1.44 \pm 2.80$  & $+0.22$ & $0.328$              & $-0.0101$ & $3.73\times 10^{-3}$ \\
+ & Feedback vs.\ Adaptive    & $+18.11 \pm 8.16$ & $+0.80$ & $8.85\times 10^{-4}$ & $-0.0448$ & $1.02\times 10^{-4}$ \\
+ & Feedback vs.\ Undamped    & $+23.33 \pm 6.72$ & $+0.97$ & $2.09\times 10^{-5}$ & $-0.4057$ & $7.30\times 10^{-6}$ \\
+ & Feedback vs.\ Centralized & $-2.56 \pm 3.58$  & $-0.34$ & $0.303$              & $+0.0584$ & $7.30\times 10^{-6}$ \\
 \midrule
 \multirow{4}{*}{Famine Pulse (4d)}
- & Feedback vs.\ Reactive    & $+72.78 \pm 5.34$ & $+1.00$ & $7.02\times 10^{-6}$ & $-0.0194$ & $0.123$ \\
- & Feedback vs.\ Adaptive    & $+33.11 \pm 11.35$& $+0.91$ & $3.70\times 10^{-5}$ & $-0.0669$ & $0.029$ \\
- & Feedback vs.\ Undamped    & $+41.78 \pm 9.47$ & $+1.00$ & $7.02\times 10^{-6}$ & $-0.3136$ & $7.30\times 10^{-6}$ \\
- & Feedback vs.\ Centralized & $-5.11 \pm 6.18$  & $-0.38$ & $0.085$              & $+0.1353$ & $7.30\times 10^{-6}$ \\
+ & Feedback vs.\ Reactive    & $+20.33 \pm 11.36$& $+0.67$ & $4.36\times 10^{-3}$ & $-0.0450$ & $0.019$ \\
+ & Feedback vs.\ Adaptive    & $+32.56 \pm 10.85$& $+0.93$ & $5.23\times 10^{-5}$ & $-0.0681$ & $0.019$ \\
+ & Feedback vs.\ Undamped    & $+10.78 \pm 4.68$ & $+0.77$ & $7.64\times 10^{-4}$ & $-0.0558$ & $5.69\times 10^{-3}$ \\
+ & Feedback vs.\ Centralized & $-5.78 \pm 5.74$  & $-0.43$ & $0.051$              & $+0.1365$ & $7.30\times 10^{-6}$ \\
 \midrule
 \multirow{4}{*}{Productivity Shock ($3\times$)}
- & Feedback vs.\ Reactive    & $+26.22 \pm 7.09$ & $+1.00$ & $7.17\times 10^{-6}$ & $-0.0107$ & $0.015$ \\
- & Feedback vs.\ Adaptive    & $+19.00 \pm 7.79$ & $+0.80$ & $3.62\times 10^{-4}$ & $-0.0574$ & $5.44\times 10^{-5}$ \\
- & Feedback vs.\ Undamped    & $+23.22 \pm 6.69$ & $+0.97$ & $1.67\times 10^{-5}$ & $-0.3907$ & $7.30\times 10^{-6}$ \\
- & Feedback vs.\ Centralized & $-3.67 \pm 2.33$  & $-0.61$ & $5.93\times 10^{-3}$ & $+0.0596$ & $7.30\times 10^{-6}$ \\
+ & Feedback vs.\ Reactive    & $+0.78 \pm 2.97$  & $+0.04$ & $0.868$              & $-0.0098$ & $0.034$ \\
+ & Feedback vs.\ Adaptive    & $+16.22 \pm 8.84$ & $+0.72$ & $2.51\times 10^{-3}$ & $-0.0523$ & $1.82\times 10^{-4}$ \\
+ & Feedback vs.\ Undamped    & $+2.56 \pm 2.88$  & $+0.40$ & $0.275$              & $-0.0066$ & $0.095$ \\
+ & Feedback vs.\ Centralized & $-4.56 \pm 2.04$  & $-0.79$ & $2.29\times 10^{-3}$ & $+0.0596$ & $7.30\times 10^{-6}$ \\
 \midrule
 \multirow{4}{*}{Link Failure ($-75\%$)}
- & Feedback vs.\ Reactive    & $+33.22 \pm 7.88$ & $+1.00$ & $7.96\times 10^{-6}$ & $-0.0099$ & $0.025$ \\
- & Feedback vs.\ Adaptive    & $+13.78 \pm 6.32$ & $+0.76$ & $8.56\times 10^{-4}$ & $-0.0309$ & $5.02\times 10^{-4}$ \\
- & Feedback vs.\ Undamped    & $+19.22 \pm 8.47$ & $+0.81$ & $4.18\times 10^{-4}$ & $-0.3443$ & $7.30\times 10^{-6}$ \\
- & Feedback vs.\ Centralized & $-6.56 \pm 3.70$  & $-0.69$ & $2.40\times 10^{-3}$ & $+0.0691$ & $7.30\times 10^{-6}$ \\
+ & Feedback vs.\ Reactive    & $+1.89 \pm 3.61$  & $+0.41$ & $0.058$              & $-0.0151$ & $0.016$ \\
+ & Feedback vs.\ Adaptive    & $+13.78 \pm 6.32$ & $+0.76$ & $1.29\times 10^{-3}$ & $-0.0309$ & $5.02\times 10^{-4}$ \\
+ & Feedback vs.\ Undamped    & $+19.22 \pm 8.47$ & $+0.81$ & $5.58\times 10^{-4}$ & $-0.3443$ & $7.30\times 10^{-6}$ \\
+ & Feedback vs.\ Centralized & $-6.56 \pm 3.70$  & $-0.69$ & $4.79\times 10^{-3}$ & $+0.0691$ & $7.30\times 10^{-6}$ \\
 \midrule
 \multirow{4}{*}{Capacity Outage ($-40\%$)}
- & Feedback vs.\ Reactive    & $+26.33 \pm 6.51$ & $+0.95$ & $6.28\times 10^{-5}$ & $+0.0533$ & $0.106$ \\
- & Feedback vs.\ Adaptive    & $+12.89 \pm 8.75$ & $+0.59$ & $0.010$              & $-0.0389$ & $0.144$ \\
- & Feedback vs.\ Undamped    & $+25.89 \pm 7.82$ & $+0.88$ & $1.36\times 10^{-4}$ & $-0.2218$ & $7.30\times 10^{-6}$ \\
- & Feedback vs.\ Centralized & $-25.56 \pm 7.73$ & $-0.94$ & $6.28\times 10^{-5}$ & $+0.2444$ & $7.30\times 10^{-6}$ \\
+ & Feedback vs.\ Reactive    & $+15.44 \pm 9.96$ & $+0.59$ & $0.015$              & $-0.0031$ & $1.000$ \\
+ & Feedback vs.\ Adaptive    & $+16.00 \pm 9.81$ & $+0.62$ & $0.015$              & $-0.0181$ & $1.000$ \\
+ & Feedback vs.\ Undamped    & $+0.00 \pm 7.76$  & $-0.07$ & $0.755$              & $-0.0070$ & $1.000$ \\
+ & Feedback vs.\ Centralized & $-24.44 \pm 8.77$ & $-0.83$ & $3.96\times 10^{-4}$ & $+0.3017$ & $7.30\times 10^{-6}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-Three findings stand out. First, under \emph{Baseline Tight} and \emph{Famine Pulse (4d)}, Damped Intra-Domain Feedback shows no statistically significant survival difference relative to the idealized centralized full-information benchmark ($90.4\%$ vs.\ $93.0\%$, $p_{\text{Holm}}=0.152$; $76.9\%$ vs.\ $82.0\%$, $p_{\text{Holm}}=0.085$), while improving survival over Reactive control by $+33.1$ pp and $+72.8$ pp, respectively ($p_{\text{Holm}} < 10^{-5}$). Second, comparing Damped vs.\ Undamped Feedback confirms the instability mechanism: anti-herding damping reduces spatial price dispersion CV by $-0.222$ to $-0.406$ across every scenario ($p_{\text{Holm}} = 7.30\times 10^{-6}$) while simultaneously raising survival by $+19.2$ to $+41.8$ pp. Third, under severe topological disruption (\emph{Link Failure $-75\%$}), two-hop referral healing preserves $86.4\%$ viability ($+33.2$ pp over Reactive).
+Three findings stand out. First, under \emph{Baseline Tight} and \emph{Famine Pulse (4d)}, Damped Intra-Domain Feedback trails the idealized complete-graph centralized benchmark by $2.56$ pp ($90.4\%$ vs.\ $93.0\%$, $p_{\text{Holm}}=0.303$, paired bootstrap 95\% CI $[-6.11, +1.00]$ pp) and $5.78$ pp ($76.7\%$ vs.\ $82.4\%$, $p_{\text{Holm}}=0.051$, paired bootstrap 95\% CI $[-11.56, -0.33]$ pp); thus no statistically significant difference is detected at $\alpha=0.05$ under Holm correction, though this does not establish statistical equivalence without a pre-specified non-inferiority margin. Once mutual aid is harmonized, Reactive control remains competitive in nominal/mild regimes ($84.6\%$--$89.8\%$), yet drops sharply under both acute \emph{Famine Pulse (4d)} ($56.3 \pm 29.7\%$ vs.\ $76.7 \pm 11.9\%$ for Damped Feedback, $+20.33$ pp, $p_{\text{Holm}} = 4.36\times 10^{-3}$, $\Delta\text{CV} = -0.0450$, $p_{\text{Holm}} = 0.019$) and permanent \emph{Capacity Outage ($-40\%$)} ($16.6 \pm 18.6\%$ vs.\ $32.0 \pm 17.7\%$, $+15.44$ pp, $p_{\text{Holm}} = 0.015$). Second, comparing Damped vs.\ Undamped Feedback confirms the instability mechanism in three of five regimes, where anti-herding damping reduces spatial price dispersion CV by $-0.056$ to $-0.406$ ($p_{\text{Holm}} \le 5.69\times 10^{-3}$) while raising survival by $+10.78$ to $+23.33$ pp ($p_{\text{Holm}} \le 7.64\times 10^{-4}$; under \emph{Capacity Outage}, both reach $32.0\%$ survival because anti-herding correctly ignores zero-capacity outaged producers); because Undamped and Damped differ in multiple gains simultaneously, Table~\ref{tab:ejor_ablation} isolates the causal contribution of each component under harmonized gains. Third, Damped Feedback significantly reduces CV relative to Reactive in four of five regimes ($p_{\text{Holm}} \le 0.034$) and outperforms Adaptive Baseline across all five regimes by $+13.8$ to $+32.6$ pp ($p_{\text{Holm}} \le 0.015$).
 
 \subsection{Scalability with Network Size}
 
-Table~\ref{tab:ejor_scale} and Fig.~\ref{fig:ejor_scale} report the scalability sweep across $N \in \{30, 60, 120, 200\}$. Because individual runs executed concurrently on shared multi-core workers, wall-clock runtimes are subject to CPU contention; therefore, the hardware-independent complexity metric is \emph{Total Communication Messages}. As network size grows, Damped Feedback improves viability from $86.3 \pm 8.4\%$ ($N=30$) to $90.5 \pm 2.3\%$ ($N=200$, $+20.0$ pp over Reactive) while scaling linearly in communication overhead, achieving a $51.6\times$ message reduction relative to centralized $O(N^2)$ coordination at $N=200$.
+Table~\ref{tab:ejor_scale} and Fig.~\ref{fig:ejor_scale} report the exploratory 10-seed scalability sweep across $N \in \{30, 60, 120, 200\}$. As network size grows, Damped Feedback improves viability from $86.3 \pm 8.4\%$ ($N=30$) to $90.5 \pm 2.3\%$ ($N=200$, closely matching mutual-aid-enabled Reactive's $91.8 \pm 2.0\%$ in this unperturbed baseline) while scaling linearly in nominal neighborhood query-load proxy ($O(N \cdot c)$, matching Reactive's query scaling rather than reducing load relative to Reactive) and achieving a $51.6\times$ proxy reduction relative to complete-graph centralized $O(N^2)$ matching at $N=200$.
 
 \begin{table}[htbp]
 \centering
-\caption{Scalability Across Network Size $N \in \{30, 60, 120, 200\}$ ($P=6.5$, 10 Matched Seeds per Size; 120 Runs Total). Total Communication Messages Measure Hardware-Independent Complexity ($O(N)$ vs.\ $O(N^2)$).}
+\caption{Scalability Across Network Size $N \in \{30, 60, 120, 200\}$ ($P=6.5$, 10 Matched Seeds per Size; 120 Runs Total). Nominal Query Proxy Measures Hardware-Independent Complexity ($O(N)$ vs.\ $O(N^2)$).}
 \label{tab:ejor_scale}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{rlrrrr}
 \toprule
-$N$ & Architecture & Survival (\%) & Consensus CV & Total Msgs & Msg Reduction \\
+$N$ & Architecture & Survival (\%) & Consensus CV & Query Proxy & Query Reduction \\
 \midrule
 \multirow{3}{*}{30}
- & Reactive                 & $57.7 \pm 15.5$ & 0.085 & 84,506     & --- \\
+ & Reactive                 & $85.3 \pm 6.1$ & 0.071 & 106,178    & --- \\
  & \textbf{Damped FB (Ours)}& $\mathbf{86.3 \pm 8.4}$ & 0.075 & \textbf{106,966} & \textbf{7.5$\times$} \\
- & Centralized Benchmark    & $95.7 \pm 5.0$  & 0.000 & 800,001    & 1.0$\times$ \\
+ & Centralized Benchmark    & $95.7 \pm 5.0$ & 0.000 & 800,001    & 1.0$\times$ \\
 \midrule
 \multirow{3}{*}{60}
- & Reactive                 & $65.3 \pm 5.5$  & 0.079 & 188,586    & --- \\
+ & Reactive                 & $87.2 \pm 6.8$ & 0.087 & 215,153    & --- \\
  & \textbf{Damped FB (Ours)}& $\mathbf{89.3 \pm 4.7}$ & 0.077 & \textbf{216,272} & \textbf{15.1$\times$} \\
- & Centralized Benchmark    & $96.5 \pm 5.9$  & 0.000 & 3,271,623  & 1.0$\times$ \\
+ & Centralized Benchmark    & $96.5 \pm 5.9$ & 0.000 & 3,271,623  & 1.0$\times$ \\
 \midrule
 \multirow{3}{*}{120}
- & Reactive                 & $69.2 \pm 5.2$  & 0.094 & 372,976    & --- \\
+ & Reactive                 & $90.8 \pm 3.2$ & 0.085 & 437,159    & --- \\
  & \textbf{Damped FB (Ours)}& $\mathbf{89.8 \pm 2.8}$ & 0.083 & \textbf{435,119} & \textbf{31.2$\times$} \\
- & Centralized Benchmark    & $98.9 \pm 1.5$  & 0.000 & 13,586,440 & 1.0$\times$ \\
+ & Centralized Benchmark    & $98.9 \pm 1.5$ & 0.000 & 13,586,440 & 1.0$\times$ \\
 \midrule
 \multirow{3}{*}{200}
- & Reactive                 & $70.5 \pm 3.3$  & 0.096 & 628,775    & --- \\
+ & Reactive                 & $91.8 \pm 2.0$ & 0.089 & 733,556    & --- \\
  & \textbf{Damped FB (Ours)}& $\mathbf{90.5 \pm 2.3}$ & 0.085 & \textbf{727,374} & \textbf{51.6$\times$} \\
- & Centralized Benchmark    & $97.8 \pm 2.4$  & 0.000 & 37,546,050 & 1.0$\times$ \\
+ & Centralized Benchmark    & $97.8 \pm 2.4$ & 0.000 & 37,546,050 & 1.0$\times$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -396,22 +459,22 @@ $N$ & Architecture & Survival (\%) & Consensus CV & Total Msgs & Msg Reduction \
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{Figure_2.png}
-    \caption{Scalability with population size $N \in \{30, 60, 120, 200\}$ (10 matched seeds): (a) final viability (\%); (b) total communication messages on a logarithmic scale, illustrating $O(N)$ linear scaling for Damped Feedback versus $O(N^2)$ scaling for Centralized control.}
+    \caption{Scalability with population size $N \in \{30, 60, 120, 200\}$ (10 matched seeds): (a) final viability (\%); (b) nominal neighborhood query-load proxy on a logarithmic scale, illustrating $O(N)$ linear scaling for Damped Feedback versus $O(N^2)$ scaling for Centralized control.}
     \label{fig:ejor_scale}
 \end{figure}
 
 \subsection{Post-Shock Transient Dynamics and Controller Gain Sensitivity}
 
-Fig.~\ref{fig:ejor_traj} illustrates the hourly transient response under \emph{Famine Pulse (4d)} ($10$ matched seeds). Whereas Reactive control suffers a permanent post-famine viability collapse (falling below $10\%$ shortly after day $14$), Damped Feedback tracks the Centralized benchmark closely throughout the disruption and post-shock recovery. In panel~(b), during the acute shock window (days $13$--$14$), Damped Feedback exhibits a sharp transient CV spike (peaking near $0.67$, higher than Reactive's $\sim 0.39$) as localized reconfigurations briefly perturb regional ask ratios; crucially, however, Damped Feedback rapidly damps these post-shock oscillations back toward $0.08$--$0.10$, whereas Undamped Feedback and Reactive control exhibit persistent price dispersion.
+Fig.~\ref{fig:ejor_traj} illustrates the hourly transient response on a separately generated $10$-seed trajectory campaign using a subset of the main experimental seeds (\texttt{seed} $\in \{100, \dots, 109\}$) under \emph{Famine Pulse (4d)}. Even with mutual aid enabled, Reactive control suffers severe post-famine attrition (ending at $44.7\%$ final survival vs.\ $74.7\%$ for Damped Feedback and $81.0\%$ for Centralized). In panel~(b), during the acute shock window (days $13$--$14$), Damped Feedback exhibits a sharp transient CV spike (peaking at $0.769$, alongside Reactive's $0.816$ and Undamped Feedback's $0.795$) as localized reconfigurations briefly perturb regional ask ratios; crucially, however, Damped Feedback rapidly damps these post-shock oscillations back toward $0.08$--$0.10$, whereas Undamped Feedback and Reactive control exhibit persistent price dispersion.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{Figure_3.png}
-    \caption{Hourly transient dynamics under the 4-day Famine Pulse (days 10--14, shaded; 10 matched seeds): (a) population viability trajectory (\%); (b) spatial price consensus error (CV) trajectory.}
+    \caption{Hourly transient dynamics under the 4-day Famine Pulse (days 10--14, shaded; 10 matched seeds): (a) population survival trajectory (\%); (b) spatial price consensus error (CV) trajectory.}
     \label{fig:ejor_traj}
 \end{figure}
 
-Finally, Table~\ref{tab:ejor_sens} evaluates controller sensitivity across nine gain configurations ($p_{\text{sw}} \in [0.15, 1.00]$, $T_{\text{cool}} \in [6, 48]$h, $\theta_{\text{urg}} \in [0.25, 0.60]$) under \emph{Famine Pulse (4d)}. Across the entire grid, viability remains tightly clustered in $76.0\%$--$77.3\%$ and consensus CV in $0.123$--$0.136$ with only $0.8$--$1.1$ switches per run. Notably, the four cooldown settings ($T_{\text{cool}} \in \{6, 12, 24, 48\}$h) yield identical outcomes ($76.7 \pm 13.1\%$, $\text{CV}=0.127$, $1.0$ switch): because each run averages only $\sim 1.0$ switch across $960$ hours, the cooldown constraint rarely binds once the neighborhood anti-herding check is active. This confirms that stabilization is governed by the structural anti-herding check and two-hop healing rather than fragile gain tuning.
+Finally, Table~\ref{tab:ejor_sens} evaluates controller sensitivity across nine gain configurations ($p_{\text{sw}} \in [0.15, 1.00]$, $T_{\text{cool}} \in [6, 48]$h, $\theta_{\text{urg}} \in [0.25, 0.60]$) under \emph{Famine Pulse (4d)}. Across the entire grid, final survival remains tightly clustered in $73.7\%$--$75.3\%$ and consensus CV in $0.122$--$0.141$ with only $0.8$--$1.1$ switches per run. Across all five main 30-seed scenarios, \emph{Damped FB} exhibits a clear division of labor between its two actuators: 2-hop topology healing operates continuously ($8.50$ heals/run in \emph{Baseline Tight}, $8.63$ in \emph{Famine Pulse}, and $25.17$ in \emph{Link Failure}), whereas intra-domain reconfiguration acts selectively only when local deprivation persists ($0.10$ switches/run in \emph{Baseline Tight} with $10\%$ of runs and $0.3\%$ of agents switching; $0.83 \pm 1.05$ in \emph{Famine Pulse} with $50\%$ of runs and $2.7\%$ of agents switching; and $2.37 \pm 1.43$ in \emph{Capacity Outage} with $90\%$ of runs and $6.3\%$ of agents switching). Consequently, the cooldown constraint rarely binds once the neighborhood anti-herding check is active, explaining why $T_{\text{cool}} \in \{6, 12, 24, 48\}$h yield identical outcomes ($74.7 \pm 14.6\%$, $\text{CV}=0.132$, $1.0$ switch).
 
 \begin{table}[htbp]
 \centering
@@ -421,44 +484,44 @@ Finally, Table~\ref{tab:ejor_sens} evaluates controller sensitivity across nine 
 \toprule
 Controller Configuration & Survival (\% $\pm$ SD) & Consensus CV & Mean Switches \\
 \midrule
-Baseline ($p_{\text{sw}}=0.35, T_{\text{cool}}=24\text{h}, \theta_{\text{urg}}=0.40$) & $76.7 \pm 13.1$ & 0.127 & 1.0 \\
-Low Switching Prob.\ ($p_{\text{sw}}=0.15$) & $76.0 \pm 12.8$ & 0.129 & 0.8 \\
-High Switching Prob.\ ($p_{\text{sw}}=0.65$) & $77.3 \pm 11.7$ & 0.136 & 1.0 \\
-Always Switch ($p_{\text{sw}}=1.00$) & $76.7 \pm 12.4$ & 0.131 & 1.1 \\
-Fast Cooldown ($T_{\text{cool}}=6\text{h}$) & $76.7 \pm 13.1$ & 0.127 & 1.0 \\
-Medium Cooldown ($T_{\text{cool}}=12\text{h}$) & $76.7 \pm 13.1$ & 0.127 & 1.0 \\
-Slow Cooldown ($T_{\text{cool}}=48\text{h}$) & $76.7 \pm 13.1$ & 0.127 & 1.0 \\
-Sensitive Trigger ($\theta_{\text{urg}}=0.25$) & $76.0 \pm 13.9$ & 0.127 & 1.0 \\
-Conservative Trigger ($\theta_{\text{urg}}=0.60$) & $76.0 \pm 11.7$ & 0.123 & 0.9 \\
+Baseline ($p_{\text{sw}}=0.35, T_{\text{cool}}=24\text{h}, \theta_{\text{urg}}=0.40$) & $74.7 \pm 14.6$ & 0.132 & 1.0 \\
+Low Switching Prob.\ ($p_{\text{sw}}=0.15$) & $73.7 \pm 14.7$ & 0.133 & 0.8 \\
+High Switching Prob.\ ($p_{\text{sw}}=0.65$) & $75.3 \pm 13.4$ & 0.141 & 1.0 \\
+Always Switch ($p_{\text{sw}}=1.00$) & $75.3 \pm 13.8$ & 0.137 & 1.1 \\
+Fast Cooldown ($T_{\text{cool}}=6\text{h}$) & $74.7 \pm 14.6$ & 0.132 & 1.0 \\
+Medium Cooldown ($T_{\text{cool}}=12\text{h}$) & $74.7 \pm 14.6$ & 0.132 & 1.0 \\
+Slow Cooldown ($T_{\text{cool}}=48\text{h}$) & $74.7 \pm 14.6$ & 0.132 & 1.0 \\
+Sensitive Trigger ($\theta_{\text{urg}}=0.25$) & $74.3 \pm 14.0$ & 0.125 & 1.0 \\
+Conservative Trigger ($\theta_{\text{urg}}=0.60$) & $74.0 \pm 13.8$ & 0.122 & 1.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Causal Ablation, Sparse-Graph Centralized Control, and Topology Generalization}
+\subsection{Six-Arm Component Ablation, Sparse-Graph Centralized Control, and Topology Generalization}
 
-To isolate the causal contribution of each controller component (keeping all other parameters fixed at $\theta_{\text{urg}}=0.40$, $T_{\text{cool}}=24$h, $p_{\text{sw}}=0.35$ where active), we conduct a 6-arm paired ablation under \emph{Famine Pulse (4d)} across the same 30 matched seeds (180 runs; Table~\ref{tab:ejor_ablation}). Neither 2-hop healing alone ($69.7 \pm 21.0\%$) nor intra-domain reconfiguration alone ($63.1\%$--$68.1\%$) achieves the performance of the integrated controller ($76.9 \pm 11.7\%$, $\text{CV}=0.135$). Paired Holm-adjusted Wilcoxon tests ($m=5$) confirm that \emph{Full Damped FB} significantly outperforms \emph{Healing Only} ($+7.22 \pm 5.20$ pp, $r_{\text{rb}}=+1.00$, $p_{\text{Holm}}=5.51\times 10^{-3}$; $\Delta\text{CV}=-0.0138$, $p_{\text{Holm}}=0.026$) and all reconfiguration-only arms ($+8.78$ to $+13.78$ pp, $p_{\text{Holm}} \le 0.031$). Notably, \emph{Reconfig Raw} ($\theta_{\text{urg}}=0.40$) avoids the severe collapse observed in Table~\ref{tab:ejor_main}'s \emph{Undamped Feedback} ($\theta_{\text{urg}}=0.25$, $35.1\%$, $\text{CV}=0.449$), confirming that aggressive threshold lowering triggers the acute herd-switching instability, while combining 2-hop healing with damped reconfiguration yields the lowest outcome variance and lowest price dispersion.
+To isolate the causal contribution of each controller component under harmonized mutual aid and trade-triggered referrals, we conduct a six-arm component ablation study (including an embedded $2\times 2$ factorial contrast) under \emph{Famine Pulse (4d)} across the same 30 matched seeds (180 table records, reusing the 30 \emph{Famine Pulse} Reactive controls; Table~\ref{tab:ejor_ablation}). Causal conclusions on individual mechanisms are restricted to pairwise contrasts where all other parameters remain identical ($\theta_{\text{urg}}=0.40$, $T_{\text{cool}}=24$h, $p_{\text{sw}}=0.35$ where damping is active). Neither 2-hop healing alone ($69.7 \pm 21.0\%$) nor intra-domain reconfiguration alone ($63.0\%$--$65.2\%$) achieves the performance of the integrated controller ($76.7 \pm 11.9\%$, $\text{CV}=0.137$). Paired Holm-adjusted Wilcoxon tests ($m=5$, uniform \texttt{recompute\_paper1\_stats.py} procedure) confirm that \emph{Full Damped FB} significantly outperforms \emph{Reactive} ($+20.33 \pm 11.36$ pp, $r_{\text{rb}}=+0.67$, $p_{\text{Holm}}=6.54\times 10^{-3}$), \emph{Healing Only} ($+7.00 \pm 5.12$ pp, $r_{\text{rb}}=+0.74$, $p_{\text{Holm}}=5.53\times 10^{-3}$; $\Delta\text{CV}=-0.0125$, $p_{\text{Holm}}=0.033$), and all reconfiguration-only arms ($+11.44$ to $+13.67$ pp, $p_{\text{Holm}} \le 0.020$). Testing the $2\times 2$ factorial interaction contrast $S = Y_{11} - Y_{10} - Y_{01} + Y_{00}$ across the four core arms (\emph{Reactive} $Y_{00}$, \emph{Healing Only} $Y_{10}$, \emph{Reconfig + Damping} $Y_{01}$, \emph{Full Damped FB} $Y_{11}$) as a secondary interaction test yields $S = +0.33 \pm 6.18$ pp ($95\%$ normal-approximation CI; $r_{\text{rb}}=-0.12$, $p=0.593$), detecting no statistically significant non-additive interaction while the combined controller achieves the lowest outcome variance and lowest price dispersion. Notably, \emph{Reconfig Raw} ($\theta_{\text{urg}}=0.40$) achieves $63.0 \pm 16.0\%$ ($\text{CV}=0.180$), confirming that threshold tuning ($\theta_{\text{urg}}=0.40$ vs.\ $0.25$) and damping jointly stabilize reconfiguration.
 
 \begin{table}[htbp]
 \centering
-\caption{Six-Arm Causal Ablation Under Famine Pulse (4d, $N=30$, $P=6.5$, 30 Matched Seeds; 180 Runs). Contrasts Compare Full Damped FB Against Each Arm (Holm-Adjusted $m=5$).}
+\caption{Six-Arm Component Ablation (With Embedded $2\times 2$ Factorial Contrast) Under Famine Pulse (4d, $N=30$, $P=6.5$, 30 Matched Seeds; 180 Records, Harmonized Mutual Aid). Contrasts Compare Full Damped FB Against Each Arm (Holm-Adjusted $m=5$).}
 \label{tab:ejor_ablation}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrr}
 \toprule
 Ablation Arm & Survival (\% $\pm$ SD) & CV & Trades/h & $\Delta$ Surv vs.\ Full (pp, 95\% CI) & $r_{\text{rb}}$ & $p_{\text{Holm}}$ \\
 \midrule
-1.\ Reactive (no healing, no reconfig) & $4.1 \pm 10.0$ & 0.155 & 0.74 & $+72.78 \pm 5.34$ & $+1.00$ & $8.34\times 10^{-6}$ \\
-2.\ 2-Hop Healing Only & $69.7 \pm 21.0$ & 0.149 & 1.60 & $+7.22 \pm 5.20$ & $+1.00$ & $5.51\times 10^{-3}$ \\
-3.\ Reconfig Raw ($\theta_{\text{urg}}=0.40$, no damp) & $68.1 \pm 12.2$ & 0.165 & 1.55 & $+8.78 \pm 5.88$ & $+0.59$ & $0.017$ \\
-4.\ Reconfig + Anti-Herding Only & $65.9 \pm 19.0$ & 0.184 & 1.52 & $+11.00 \pm 8.31$ & $+0.50$ & $0.031$ \\
-5.\ Reconfig + Damping (no healing) & $63.1 \pm 23.4$ & 0.182 & 1.50 & $+13.78 \pm 10.01$ & $+0.52$ & $0.031$ \\
-6.\ \textbf{Full Damped FB (Healing + Damping)} & $\mathbf{76.9 \pm 11.7}$ & \textbf{0.135} & \textbf{1.66} & --- & --- & --- \\
+1.\ Reactive (mutual aid + trade referrals only) & $56.3 \pm 29.7$ & 0.182 & 1.43 & $+20.33 \pm 11.36$ & $+0.67$ & $6.54\times 10^{-3}$ \\
+2.\ 2-Hop Healing Only & $69.7 \pm 21.0$ & 0.149 & 1.60 & $+7.00 \pm 5.12$ & $+0.74$ & $5.53\times 10^{-3}$ \\
+3.\ Reconfig Raw ($\theta_{\text{urg}}=0.40$, no damp) & $63.0 \pm 16.0$ & 0.180 & 1.48 & $+13.67 \pm 6.87$ & $+0.67$ & $6.32\times 10^{-3}$ \\
+4.\ Reconfig + Anti-Herding Only & $65.2 \pm 18.7$ & 0.182 & 1.51 & $+11.44 \pm 8.01$ & $+0.56$ & $0.020$ \\
+5.\ Reconfig + Damping (no healing) & $63.0 \pm 23.1$ & 0.182 & 1.50 & $+13.67 \pm 9.71$ & $+0.57$ & $0.020$ \\
+6.\ \textbf{Full Damped FB (Healing + Damping)} & $\mathbf{76.7 \pm 11.9}$ & \textbf{0.137} & \textbf{1.65} & --- & --- & --- \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-Table~\ref{tab:ejor_sparse_er} further separates global state observability from complete-graph trading and tests topological generalization. First, when a centralized coordinator (\emph{Centralized Sparse}, 90 runs) uses global state observability to schedule intra-domain switches but remains constrained to the same sparse trading graph without 2-hop healing, it achieves $87.6 \pm 9.7\%$ in \emph{Baseline Tight}, $55.8 \pm 28.8\%$ in \emph{Famine Pulse (4d)}, and $82.1 \pm 12.6\%$ in \emph{Link Failure ($-75\%$)}---consistently below \emph{Damped FB} ($90.4\%$, $76.9\%$, and $86.4\%$). Thus, the remaining advantage of \emph{Centralized Complete} stems from unrestricted all-to-all matching rather than global production information alone. Second, on Erd\H{o}s--R\'enyi random graphs ($k_{\text{init}}=4$, 120 runs), \emph{ER Reactive} collapses to $47.2 \pm 25.1\%$ (baseline) and $0.0 \pm 0.0\%$ (famine), whereas \emph{ER Damped FB} achieves $84.6 \pm 10.3\%$ ($+37.33 \pm 9.38$ pp, $p=1.68\times 10^{-6}$) and $60.4 \pm 19.6\%$ ($+60.44 \pm 7.01$ pp, $p=1.71\times 10^{-6}$).
+Table~\ref{tab:ejor_sparse_er} further separates global state observability from complete-graph trading and tests topological generalization. First, when a centralized coordinator (\emph{Centralized Sparse}, 90 runs) uses global state observability to schedule intra-domain switches but remains constrained to the same sparse trading graph without proactive 2-hop healing, it achieves $87.6 \pm 9.7\%$ in \emph{Baseline Tight}, $56.1 \pm 26.6\%$ in \emph{Famine Pulse (4d)}, and $82.1 \pm 12.6\%$ in \emph{Link Failure ($-75\%$)}---consistently below \emph{Damped FB} ($90.4\%$, $76.7\%$, and $86.4\%$). Paired Holm-adjusted Wilcoxon tests across the three regimes ($m=3$) confirm a statistically significant $+20.56 \pm 10.86$ pp advantage for \emph{Damped FB} under \emph{Famine Pulse (4d)} ($r_{\text{rb}}=+0.71$, $p_{\text{Holm}}=2.22\times 10^{-3}$), with non-significant positive margins in \emph{Baseline Tight} ($+2.89 \pm 3.82$ pp, $p_{\text{Holm}}=0.247$) and \emph{Link Failure ($-75\%$)} ($+4.33 \pm 5.43$ pp, $p_{\text{Holm}}=0.247$). Thus, global state observability alone does not compensate for sparse connectivity and the absence of local topology repair under severe disruption. Second, on Erd\H{o}s--R\'enyi random graphs ($k_{\text{init}}=4$, 120 runs; Holm-adjusted $m=2$), mutual-aid-enabled \emph{ER Reactive} achieves $82.1 \pm 9.1\%$ (baseline) and $52.4 \pm 29.4\%$ (famine), whereas \emph{ER Damped FB} achieves $84.6 \pm 10.3\%$ ($+2.44 \pm 4.84$ pp, $p_{\text{Holm}}=0.250$, $\text{CV}=0.071$ vs.\ $0.091$) and $60.4 \pm 19.7\%$ ($+8.00 \pm 10.84$ pp, $p_{\text{Holm}}=0.250$, $\text{CV}=0.151$ vs.\ $0.172$).
 
 \begin{table}[htbp]
 \centering
@@ -467,18 +530,18 @@ Table~\ref{tab:ejor_sparse_er} further separates global state observability from
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrr}
 \toprule
-Experiment & Regime / Arm & Survival (\% $\pm$ SD) & CV & Trades/h & Total Msgs \\
+Experiment & Regime / Arm & Survival (\% $\pm$ SD) & CV & Trades/h & Query Proxy \\
 \midrule
 \multirow{3}{*}{Centralized Sparse}
  & Baseline Tight & $87.6 \pm 9.7$ & 0.066 & 1.86 & 108,027 \\
- & Famine Pulse (4d) & $55.8 \pm 28.8$ & 0.139 & 1.44 & 86,581 \\
+ & Famine Pulse (4d) & $56.1 \pm 26.6$ & 0.128 & 1.43 & 86,491 \\
  & Link Failure ($-75\%$) & $82.1 \pm 12.6$ & 0.071 & 1.83 & 106,372 \\
 \midrule
 \multirow{4}{*}{Erd\H{o}s--R\'enyi ($k_{\text{init}}=4$)}
- & Baseline --- ER Reactive & $47.2 \pm 25.1$ & 0.100 & 1.39 & 79,700 \\
+ & Baseline --- ER Reactive & $82.1 \pm 9.1$ & 0.091 & 1.74 & 102,414 \\
  & Baseline --- \textbf{ER Damped FB} & $\mathbf{84.6 \pm 10.3}$ & \textbf{0.071} & 1.80 & 104,929 \\
- & Famine --- ER Reactive & $0.0 \pm 0.0$ & 0.176 & 0.66 & 40,117 \\
- & Famine --- \textbf{ER Damped FB} & $\mathbf{60.4 \pm 19.6}$ & \textbf{0.155} & 1.46 & 88,311 \\
+ & Famine --- ER Reactive & $52.4 \pm 29.4$ & 0.172 & 1.39 & 83,588 \\
+ & Famine --- \textbf{ER Damped FB} & $\mathbf{60.4 \pm 19.7}$ & \textbf{0.151} & 1.46 & 88,103 \\
 \bottomrule
 \end{tabular}%
 }
@@ -493,14 +556,18 @@ Experiment & Regime / Arm & Survival (\% $\pm$ SD) & CV & Trades/h & Total Msgs 
 
 Our results establish a clear design principle for decentralized perishable-resource networks: \emph{local feedback must be both domain-constrained and anti-synchronization damped}. From an operations research and systems engineering perspective, three managerial insights emerge:
 \begin{enumerate}
-    \item \textbf{Perishable Agri-Food and Cold-Chain Distribution:} In decentralized regional food networks subject to short-horizon spoilage ($L_1 = 3$ days) and temporary harvest shocks (\emph{Famine Pulse}), localized 2-hop supplier referrals paired with damped crop/line reallocation prevent cascading starvation without requiring a central clearinghouse.
-    \item \textbf{Reconfigurable Manufacturing and Capacity-Bounded Services:} Mirroring flexible and reconfigurable manufacturing principles \citep{sethi1990flexibility,koren1999reconfigurable}, allowing production lines or service fleets to reconfigure strictly within their technological domain ($\mathcal{K}_G \leftrightarrow \mathcal{K}_G$, $\mathcal{K}_S \leftrightarrow \mathcal{K}_S$) recovers most of the centralized benchmark's viability while avoiding unrealistic cross-sector assumptions. Crucially, however, managers must guard against uncoordinated local reactivity: if multiple suppliers switch simultaneously to chase the same shortage signal, herd switching destabilizes local prices ($\text{CV} \approx 0.45$).
-    \item \textbf{Communication-Constrained Microgrids and Peer-to-Peer Logistics:} Because the proposed controller operates purely on 1-hop and 2-hop state queries ($O(N \cdot c)$ messages), its relative communication advantage grows linearly with network size ($51.6\times$ fewer messages at $N=200$), making it directly suitable for bandwidth-limited or privacy-sensitive decentralized networks.
+    \item \textbf{Perishable Agri-Food and Cold-Chain Distribution:} As a potential application domain (subject to domain-specific calibration of transport delays, spatial distances, and storage costs), localized 2-hop supplier referrals paired with damped crop/line reallocation illustrate how decentralized food networks might mitigate short-horizon spoilage ($L_1 = 3$ days) and temporary harvest shocks without a central clearinghouse.
+    \item \textbf{Reconfigurable Manufacturing and Capacity-Bounded Services:} Mirroring flexible and reconfigurable manufacturing principles \citep{sethi1990flexibility,koren1999reconfigurable}, allowing production lines or service fleets to reconfigure strictly within their technological domain ($\mathcal{K}_G \leftrightarrow \mathcal{K}_G$, $\mathcal{K}_S \leftrightarrow \mathcal{K}_S$) recovers most of the centralized benchmark's viability while avoiding unrealistic cross-sector assumptions, provided uncoordinated herd switching is damped.
+    \item \textbf{Communication-Constrained Peer-to-Peer Networks:} Because the proposed controller operates purely on 1-hop and 2-hop state queries ($O(N)$ queries), its relative nominal query-load proxy advantage grows linearly with network size (a $51.6\times$ reduction in nominal neighborhood query-load proxy at $N=200$, rather than a direct measurement of network byte traffic), making it a promising candidate for bandwidth-limited or privacy-sensitive decentralized networks.
 \end{enumerate}
 
 \subsection{Limitations and Future Research}
 
-Several modeling assumptions bound the scope of this study. First, essential consumption is evaluated on a binary whole-period basis ($q_{i,k}=1$); partial utility credit for fractional fulfillment could soften short-term mortality cliffs. Second, intra-domain production switching assumes zero monetary retooling cost and instantaneous setup once the cooldown $T_{\text{cool}}$ has elapsed; incorporating explicit switching costs and finite retooling delays is a natural extension. Third, initial daily capacities $P_i(0)$ and requirements $q_{i,k}$ are homogeneous across agents; heterogeneous firm sizes and demand profiles merit future investigation. Finally, under permanent $40\%$ producer capacity loss (\emph{Producer Capacity Outage}), a gap remains between Damped Feedback ($30.2\%$) and Centralized coordination ($55.8\%$), reflecting the physical limit of purely local search when $40\%$ of productive capacity disappears abruptly; augmenting local feedback with distributed predictive horizon estimation is a promising direction for future work.
+Several modeling assumptions bound the scope of this study. First, essential consumption is evaluated on a binary whole-period basis ($q_{i,k}=1$); partial utility credit for fractional fulfillment could soften short-term mortality cliffs. Second, intra-domain production switching assumes zero monetary retooling cost and instantaneous setup once the cooldown $T_{\text{cool}}$ has elapsed; incorporating explicit switching costs and finite retooling delays is a natural extension. Third, initial daily capacities $P_i(0)$ and requirements $q_{i,k}$ are homogeneous across agents; heterogeneous firm sizes and demand profiles merit future investigation. Finally, under permanent $40\%$ producer capacity loss (\emph{Producer Capacity Outage}), a gap remains between Damped Feedback ($32.0\%$) and Centralized coordination ($56.4\%$), reflecting the physical limit of purely local search when $40\%$ of productive capacity disappears abruptly; augmenting local feedback with distributed predictive horizon estimation is a promising direction for future work.
+
+\subsection{Conclusion}
+
+This paper developed a viability-aware distributed control method for decentralized multi-agent networks with heterogeneous perishability, non-storable services, and hard deprivation deadlines. We formalized the complete time-augmented Markovian operational state, the stochastic finite-horizon viability kernel $\mathrm{Viab}_F^{\alpha}(K; T)$, and necessary feasibility conditions, and proved five structural properties of the proposed 2-hop healing and damped intra-domain reconfiguration policy. Across 1,360 unique simulations (1,390 table records) with harmonized mutual aid (and trade-triggered referrals across decentralized modes), the proposed controller improves resilience under selected acute disturbances---stabilizing ask-price dispersion, achieving $76.7\%$--$90.6\%$ final survival across tight baseline, 4-day famine, productivity shock, and $75\%$ link-failure regimes, and outperforming mutual-aid-enabled reactive control by $+20.3$ pp ($p_{\text{Holm}}=4.36\times 10^{-3}$) and sparse-graph centralized coordination by $+20.6$ pp ($p_{\text{Holm}}=2.22\times 10^{-3}$) under acute famine and outperforming reactive control by $+15.4$ pp ($p_{\text{Holm}}=0.015$) under permanent $40\%$ capacity loss---while it trails complete-graph centralized coordination under permanent $40\%$ capacity loss ($32.0\%$ vs.\ $56.4\%$) and yields a non-significant $+8.0$ pp Famine margin on Erd\H{o}s--R\'enyi graphs ($p_{\text{Holm}}=0.250$), showing that resilience gains depend on both disturbance structure and network topology. Finally, local query complexity scales linearly as $O(N)$ with a $51.6\times$ reduction in nominal neighborhood query-load proxy at $N=200$.
 
 \section*{Statements and Declarations}
 
@@ -511,7 +578,10 @@ This research did not receive any specific grant from funding agencies in the pu
 The author declares that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \paragraph{Data and code availability.}
-The simulation engine, distributed control module, automated unit tests (15/15 passing), and experimental datasets (750 main runs, 120 scalability runs, 40 trajectory runs, 90 sensitivity runs, 180 ablation runs, 90 sparse-centralized runs, and 120 Erd\H{o}s--R\'enyi runs; 1,390 runs total) will be made available in a public repository upon acceptance and are available during peer review upon request.
+The simulation engine, distributed control module, automated unit tests (27/27 passing), and experimental scripts/datasets (1,360 unique main/ablation/robustness simulations corresponding to 1,390 table records, plus 30 exploratory controller-order sensitivity runs) are publicly archived at \url{https://github.com/Elfagor/economicsimulator} and available for verification during peer review.
+
+\paragraph{Declaration of generative AI and AI-assisted technologies in the writing process.}
+During the preparation of this work the author used AI-assisted coding and editorial tools to refine the manuscript text, verify statistical scripts, and check LaTeX formatting. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
 
 \begin{thebibliography}{99}
 

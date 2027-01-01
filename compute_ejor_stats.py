@@ -39,8 +39,8 @@ def _f(val: str) -> float:
     return float(val) if val not in ("", "nan", "NaN", "None") else float("nan")
 
 
-def main() -> None:
-    out_dir = Path("outputs/ejor_study")
+def main(data_dir: Path | str = Path("outputs/ejor_study")) -> None:
+    out_dir = Path(data_dir)
     main_rows = list(csv.DictReader(open(out_dir / "ejor_main_raw.csv", encoding="utf-8")))
     scale_rows = list(csv.DictReader(open(out_dir / "ejor_scalability_raw.csv", encoding="utf-8")))
 
@@ -54,8 +54,16 @@ def main() -> None:
             cv = np.array([_f(r["mean_consensus_cv"]) for r in sub])
             vm = np.array([_f(r["mean_viability_margin"]) for r in sub])
             msgs = np.array([_f(r["total_comm_messages"]) for r in sub])
-            rec = np.array([_f(r["recovery_time_hours"]) for r in sub])
-            rec_v = rec[np.isfinite(rec)]
+            if sub and "recovery_status" in sub[0]:
+                rec_obs = np.array([_f(r["recovery_time_hours"]) for r in sub if r.get("recovery_status") == "observed"])
+                rec_v = rec_obs[np.isfinite(rec_obs)]
+                rec_legacy_n = sum(1 for r in sub if r.get("recovery_status") == "immediate_threshold_met_legacy")
+                rec_censored_n = sum(1 for r in sub if r.get("recovery_status") == "censored")
+            else:
+                rec = np.array([_f(r["recovery_time_hours"]) for r in sub])
+                rec_v = rec[np.isfinite(rec) & (rec > 0.0)]
+                rec_legacy_n = int(np.sum(np.isfinite(rec) & (rec == 0.0)))
+                rec_censored_n = int(np.sum(~np.isfinite(rec))) if sc != "Baseline_Tight" else 0
             sum_rows.append({
                 "scenario": sc,
                 "architecture": arch,
@@ -69,6 +77,8 @@ def main() -> None:
                 "msgs_mean": round(float(np.mean(msgs)), 0),
                 "rec_n": int(len(rec_v)),
                 "rec_mean_h": round(float(np.mean(rec_v)), 2) if len(rec_v) > 0 else "",
+                "rec_legacy_n": int(rec_legacy_n),
+                "rec_censored_n": int(rec_censored_n),
             })
 
     with open(out_dir / "ejor_main_summary.csv", "w", newline="", encoding="utf-8") as fh:

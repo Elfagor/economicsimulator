@@ -58,9 +58,9 @@ SCEN_ORDER = [
 SCEN_LABELS = {
     "Baseline_Tight": "Baseline\n(Tight)",
     "Famine_Pulse_4d": "Famine\n(4d, -75%)",
-    "Tech_Disruption": "Tech Upgrade\n(3x)",
+    "Tech_Disruption": "Productivity\nShock (3x)",
     "Link_Failure_75": "Link Failure\n(-75%)",
-    "Node_Outage_40": "Node Outage\n(-40%)",
+    "Node_Outage_40": "Capacity\nOutage (-40%)",
 }
 
 
@@ -77,7 +77,7 @@ def make_figure1(sum_rows: List[Dict[str, str]], out_dirs: List[Path]) -> None:
     # --- Panel (a): Final Viability / Survival Rate (%) ---
     ax1 = (130, 95, 1160, 860)
     d.rectangle(ax1, outline=(180, 180, 180), width=2)
-    _draw_centered(d, (ax1[0] + ax1[2]) / 2, 55, "(a) Final Population Viability / Survival Rate (%)", f_sub)
+    _draw_centered(d, (ax1[0] + ax1[2]) / 2, 55, "(a) Final Population Survival (%)", f_sub)
 
     for yv in [0, 20, 40, 60, 80, 100]:
         py = ax1[3] - (yv / 100.0) * (ax1[3] - ax1[1])
@@ -157,7 +157,7 @@ def make_figure2(sc_rows: List[Dict[str, str]], out_dirs: List[Path]) -> None:
     # --- Panel (a): Viability vs Population Size N ---
     ax1 = (130, 95, 1140, 860)
     d.rectangle(ax1, outline=(180, 180, 180), width=2)
-    _draw_centered(d, (ax1[0] + ax1[2]) / 2, 55, "(a) Final Viability (%) vs. Network Scale N", f_sub)
+    _draw_centered(d, (ax1[0] + ax1[2]) / 2, 55, "(a) Final Population Survival (%) vs. Network Scale N", f_sub)
 
     for yv in [40, 60, 80, 100]:
         py = ax1[3] - ((yv - 40) / 60.0) * (ax1[3] - ax1[1])
@@ -183,7 +183,7 @@ def make_figure2(sc_rows: List[Dict[str, str]], out_dirs: List[Path]) -> None:
     # --- Panel (b): Communication Overhead (Log10 Messages) ---
     ax2 = (1300, 95, 2310, 860)
     d.rectangle(ax2, outline=(180, 180, 180), width=2)
-    _draw_centered(d, (ax2[0] + ax2[2]) / 2, 55, "(b) Total Communication Messages (Log Scale)", f_sub)
+    _draw_centered(d, (ax2[0] + ax2[2]) / 2, 55, "(b) Nominal Query-Load Proxy (Log Scale)", f_sub)
 
     # Log10 range [4.5, 8.0] -> 10^5 to 10^8
     min_l, max_l = 4.5, 8.0
@@ -209,7 +209,11 @@ def make_figure2(sc_rows: List[Dict[str, str]], out_dirs: List[Path]) -> None:
         for px, py in pts2:
             d.ellipse([px - 8, py - 8, px + 8, py + 8], fill=ARCH_COLORS[arch], outline=(20, 20, 20), width=2)
 
-    _draw_centered(d, xs2[-1] - 110, pts2[-1][1] + 225, "51.6x fewer msgs (N=200)", f_val, fill=(25, 115, 75))
+    n_max = ns[-1]
+    m_fb = float(next(x for x in sc_rows if int(x["num_agents"]) == n_max and x["architecture"] == "decentralized_feedback")["msgs_mean"])
+    m_ce = float(next(x for x in sc_rows if int(x["num_agents"]) == n_max and x["architecture"] == "centralized_benchmark")["msgs_mean"])
+    ratio_max = m_ce / max(1.0, m_fb)
+    _draw_centered(d, xs2[-1] - 125, pts2[-1][1] + 225, f"{ratio_max:.1f}x lower query proxy (N={n_max})", f_val, fill=(25, 115, 75))
 
     # Shared Legend at bottom
     lx = 620
@@ -242,7 +246,7 @@ def make_figure3(traj_rows: List[Dict[str, str]], out_dirs: List[Path]) -> None:
     x_sh1 = ax1[0] + (336 / max_step) * (ax1[2] - ax1[0])
     d.rectangle([x_sh0, ax1[1], x_sh1, ax1[3]], fill=(255, 235, 230))
     d.rectangle(ax1, outline=(180, 180, 180), width=2)
-    _draw_centered(d, (ax1[0] + ax1[2]) / 2, 55, "(a) Viability Trajectory (%) under 4-Day Famine", f_sub)
+    _draw_centered(d, (ax1[0] + ax1[2]) / 2, 55, "(a) Survival Trajectory (%) under 4-Day Famine", f_sub)
     _draw_centered(d, (x_sh0 + x_sh1) / 2, (ax1[1] + ax1[3]) / 2, "Famine", f_val, fill=(180, 50, 40))
 
     for yv in [0, 20, 40, 60, 80, 100]:
@@ -274,8 +278,8 @@ def make_figure3(traj_rows: List[Dict[str, str]], out_dirs: List[Path]) -> None:
     _draw_centered(d, (ax2[0] + ax2[2]) / 2, 55, "(b) Spatial Price Consensus Error (CV) Trajectory", f_sub)
     _draw_centered(d, (x2_sh0 + x2_sh1) / 2, ax2[1] + 25, "Famine", f_val, fill=(180, 50, 40))
 
-    max_cv = 0.75
-    for yv in [0.0, 0.25, 0.50, 0.75]:
+    max_cv = 0.85
+    for yv in [0.0, 0.25, 0.50, 0.75, 0.85]:
         py = ax2[3] - (yv / max_cv) * (ax2[3] - ax2[1])
         d.line([(ax2[0], py), (ax2[2], py)], fill=(235, 235, 235), width=2)
         d.text((ax2[0] - 64, py - 12), f"{yv:.2f}", font=f_axis, fill=(60, 60, 60))
@@ -307,18 +311,18 @@ def make_figure3(traj_rows: List[Dict[str, str]], out_dirs: List[Path]) -> None:
         img.save(od / "Figure_3.png", dpi=(300, 300))
 
 
-def main() -> None:
-    study = Path("outputs/ejor_study")
+def main(data_dir: Path | str = Path("outputs/ejor_study/assembled")) -> None:
+    study = Path(data_dir)
     sum_rows = list(csv.DictReader(open(study / "ejor_main_summary.csv", encoding="utf-8")))
     sc_rows = list(csv.DictReader(open(study / "ejor_scalability_summary.csv", encoding="utf-8")))
-    out_dirs = [study / "figures", Path("paper/EJOR/submission")]
+    out_dirs = [Path("outputs/ejor_study/figures"), Path("paper/EJOR/submission")]
     make_figure1(sum_rows, out_dirs)
     make_figure2(sc_rows, out_dirs)
     traj_path = study / "ejor_famine_trajectories.csv"
     if traj_path.exists():
         traj_rows = list(csv.DictReader(open(traj_path, encoding="utf-8")))
         make_figure3(traj_rows, out_dirs)
-    print("Generated EJOR figures in outputs/ejor_study/figures and paper/EJOR/submission")
+    print(f"Generated EJOR figures from {study} into outputs/ejor_study/figures and paper/EJOR/submission")
 
 
 if __name__ == "__main__":

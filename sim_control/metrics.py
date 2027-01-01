@@ -21,13 +21,14 @@ class ControlStepTracker:
         if not alive:
             return
 
-        # Spatial coefficient of variation of ask prices across alive agents
-        asks = np.array([st.ask_values for st in alive], dtype=float)
-        means = np.mean(asks, axis=0)
-        stds = np.std(asks, axis=0)
-        valid = means > 1e-9
-        if np.any(valid):
-            self.price_consensus_cv[step] = float(np.mean(stds[valid] / means[valid]))
+        # Spatial coefficient of variation of ask prices across alive agents (undefined for < 2 alive)
+        if len(alive) >= 2:
+            asks = np.array([st.ask_values for st in alive], dtype=float)
+            means = np.mean(asks, axis=0)
+            stds = np.std(asks, axis=0)
+            valid = means > 1e-9
+            if np.any(valid):
+                self.price_consensus_cv[step] = float(np.mean(stds[valid] / means[valid]))
 
         # Normalized biological deprivation ratio (viability margin = 1 - max_ratio)
         ratios = []
@@ -54,6 +55,7 @@ def compute_resilience_metrics(
     shock_step: Optional[int] = None,
     recovery_window: int = 24,
     recovery_threshold: float = 0.90,
+    persistence_hours: int = 24,
 ) -> Dict[str, float]:
     """Compute summary viability, consensus, throughput, and recovery metrics."""
     n_agents = history.alive_mask.shape[1]
@@ -70,15 +72,26 @@ def compute_resilience_metrics(
     total_comm_msgs = float(np.sum(tracker.comm_messages))
 
     recovery_time_h = float("nan")
+    recovery_status = "no_shock"
     if shock_step is not None and 0 < shock_step < total_steps:
+        recovery_status = "censored"
         pre_trades = float(np.mean(history.trades_per_step[max(0, shock_step - recovery_window):shock_step]))
         target = recovery_threshold * pre_trades
         if target > 0:
-            for t in range(shock_step, total_steps - recovery_window + 1):
-                win_mean = float(np.mean(history.trades_per_step[t:t + recovery_window]))
-                if win_mean >= target:
-                    recovery_time_h = float(t - shock_step)
-                    break
+            max_t = total_steps - recovery_window + 1
+            win_means = [float(np.mean(history.trades_per_step[t:t + recovery_window])) for t in range(shock_step, max_t)]
+            saw_drop = False
+            req_persist = max(1, int(persistence_hours))
+            for idx, wm in enumerate(win_means):
+                if not saw_drop:
+                    if wm < target:
+                        saw_drop = True
+                elif wm >= target:
+                    end_idx = idx + req_persist
+                    if end_idx <= len(win_means) and all(w >= target for w in win_means[idx:end_idx]):
+                        recovery_time_h = float(idx)
+                        recovery_status = "observed"
+                        break
 
     return {
         "survival_final_pct": surv_final_pct,
@@ -88,4 +101,5 @@ def compute_resilience_metrics(
         "mean_viability_margin": mean_viability_margin,
         "total_comm_messages": total_comm_msgs,
         "recovery_time_hours": recovery_time_h,
+        "recovery_status": recovery_status,
     }

@@ -12,10 +12,10 @@ from .network import SocialNetwork
 
 
 def count_active_producers(states: Sequence[AgentState], num_items: int) -> np.ndarray:
-    """Conta quanti agenti vivi producono attualmente ciascun item."""
+    """Conta quanti agenti vivi hanno capacita produttiva positiva per ciascun item."""
     counts = np.zeros(num_items, dtype=int)
     for st in states:
-        if st.alive and st.current_produced_item is not None:
+        if st.alive and st.current_produced_item is not None and st.current_production_qty > 0.0:
             counts[st.current_produced_item] += 1
     return counts
 
@@ -42,9 +42,14 @@ def step_reconversion(
             continue
         st.reconversion_remaining_hours -= 1
         if st.reconversion_remaining_hours <= 0:
+            if st.current_production_qty <= 0.0:
+                # An agent whose capacity was permanently disabled (e.g. NodeOutage) cannot recover via reconversion
+                st.reconversion_target = None
+                st.reconversion_remaining_hours = 0
+                continue
             old_item = st.current_produced_item
             new_item = st.reconversion_target
-            old_qty = st.current_production_qty if st.current_production_qty > 0 else st.spec.production_qty
+            old_qty = st.current_production_qty
             old_val = items[old_item].base_value if old_item is not None else 1.0
             new_val = max(1e-6, items[new_item].base_value)
             # Conserva approssimativamente il valore giornaliero di output scalato dalla difficolta
@@ -79,7 +84,9 @@ def step_reconversion(
             daily_demand[iid] += req_q * (config.hours_per_day / per_h)
         if st.current_produced_item is not None and st.reconversion_target is None:
             p_int = max(1, st.spec.production_interval_hours)
-            daily_supply[st.current_produced_item] += st.current_production_qty * (config.hours_per_day / p_int)
+            daily_supply[st.current_produced_item] += (
+                st.current_production_qty * st.production_shock_factor * (config.hours_per_day / p_int)
+            )
 
     max_switches_today = max(1, alive_count // 12)
     switches_started = 0
@@ -88,6 +95,9 @@ def step_reconversion(
         if switches_started >= max_switches_today:
             break
         if not st.alive or st.reconversion_target is not None:
+            continue
+        # Escludi produttori disabilitati permanentemente (es. NodeOutage con capacita nulla)
+        if st.current_produced_item is not None and st.current_production_qty <= 0.0:
             continue
         # Gli intermediari puri non producono a meno che non siano costretti da scarsita estrema
         if st.spec.strategy == AgentStrategy.INTERMEDIARY and st.current_produced_item is None:
@@ -120,7 +130,11 @@ def step_reconversion(
             if items[cur_id].essential:
                 if producer_counts[cur_id] <= 1:
                     continue
-                my_out = st.current_production_qty * (config.hours_per_day / max(1, st.spec.production_interval_hours))
+                my_out = (
+                    st.current_production_qty
+                    * st.production_shock_factor
+                    * (config.hours_per_day / max(1, st.spec.production_interval_hours))
+                )
                 if daily_supply[cur_id] - my_out < daily_demand[cur_id] * 1.10:
                     continue
         else:
@@ -163,7 +177,11 @@ def step_reconversion(
             switches_started += 1
             if cur_id is not None:
                 producer_counts[cur_id] = max(0, producer_counts[cur_id] - 1)
-                my_out = st.current_production_qty * (config.hours_per_day / max(1, st.spec.production_interval_hours))
+                my_out = (
+                    st.current_production_qty
+                    * st.production_shock_factor
+                    * (config.hours_per_day / max(1, st.spec.production_interval_hours))
+                )
                 daily_supply[cur_id] = max(0.0, daily_supply[cur_id] - my_out)
             producer_counts[best_item] += 1
 

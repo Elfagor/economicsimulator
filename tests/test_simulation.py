@@ -363,6 +363,111 @@ class TestEconomicSimulator(unittest.TestCase):
         self.assertEqual(sm["monetary_dominant_good"], "GoodB")
         self.assertAlmostEqual(sm["monetary_persistence_pct"], 0.0, places=6)
 
+    def test_economic_invariants(self) -> None:
+        from sim_econ.presets import build_parametric_scenario
+
+        cfg = build_parametric_scenario(
+            num_agents=15,
+            num_days=8,
+            seed=100,
+            resell_goods_by_anyone=True,
+            enable_commodity_money=True,
+            enable_service_eod_discount=True,
+        )
+        cfg.record_agent_item_tensors = True
+        eng = SimulationEngine(cfg)
+        hist = eng.run()
+
+        # 1. Non-negative inventories across all steps, agents, and items
+        self.assertTrue(np.all(hist.available_inventory >= -1e-9))
+
+        # 2. No trades executed by dead buyers or dead sellers, and strictly positive quantities
+        for tr in hist.trades:
+            self.assertTrue(bool(hist.alive_mask[tr.step, tr.buyer_id]))
+            self.assertTrue(bool(hist.alive_mask[tr.step, tr.seller_id]))
+            self.assertGreater(tr.qty_bought, 0.0)
+            self.assertGreater(tr.qty_paid, 0.0)
+
+        # 3. Services expire at end of every day (hour == 23)
+        service_ids = [it.item_id for it in cfg.items if it.item_type == ItemType.SERVICE]
+        eod_steps = [s for s in range(cfg.total_steps) if s % cfg.hours_per_day == (cfg.hours_per_day - 1)]
+        for s in eod_steps:
+            for sid in service_ids:
+                self.assertTrue(np.allclose(hist.available_inventory[s, :, sid], 0.0, atol=1e-9))
+
+        # 4. Any deceased agent reached its deprivation deadline on at least one essential item
+        for st in eng.states:
+            if not st.alive:
+                exceeded = any(
+                    st.deprivation_hours[iid] >= z - 1e-9
+                    for iid, z in st.spec.max_deprivation_hours.items()
+                    if math.isfinite(z)
+                )
+                self.assertTrue(exceeded)
+
+    def test_deprivation_deadline_hours_71_72_73(self) -> None:
+        # Deterministic check of update-before-death order for z = 72h
+        for arrival_step, expect_alive in ((70, True), (71, True), (72, False)):
+            cfg = SimulationConfig(
+                name=f"deadline_{arrival_step}",
+                num_days=4,
+                central_market=True,
+                enable_reconversion=False,
+                enable_learning=False,
+                enable_altruism=False,
+                items=[ItemSpec(0, "Food", ItemType.GOOD, shelf_life_days=math.inf, base_value=1.0, essential=True)],
+                agents=[
+                    AgentSpec(
+                        0,
+                        "TestAgent",
+                        None,
+                        0.0,
+                        initial_inventory={},
+                        consumption_qty={0: 1.0},
+                        consumption_period_hours={0: 24},
+                        max_deprivation_hours={0: 72.0},
+                    )
+                ],
+            )
+            eng = SimulationEngine(cfg)
+
+            def _inject(s: int, e: SimulationEngine, target: int = arrival_step) -> None:
+                if s == target and e.states[0].alive:
+                    e.states[0].add_stock(0, 1.0, 0.0)
+
+            eng.run(step_hook=_inject)
+            self.assertEqual(eng.states[0].alive, expect_alive, f"Failed for arrival_step={arrival_step}")
+
+    def test_bargaining_integer_pair_matches_bruteforce(self) -> None:
+        from sim_econ.models import AgentState
+        from sim_econ.pricing import negotiate_barter_trade
+
+        items = [
+            ItemSpec(0, "A", ItemType.GOOD, shelf_life_days=math.inf, base_value=1.5, essential=True),
+            ItemSpec(1, "B", ItemType.GOOD, shelf_life_days=math.inf, base_value=2.0, essential=True),
+        ]
+        cfg = SimulationConfig(name="bf_check", num_days=1, allow_fractional_quantities=False, items=items, agents=[])
+        buyer_spec = AgentSpec(0, "Buyer", 1, 5.0, consumption_qty={0: 1.0}, consumption_period_hours={0: 24}, max_deprivation_hours={0: 72.0})
+        seller_spec = AgentSpec(1, "Seller", 0, 5.0, consumption_qty={1: 1.0}, consumption_period_hours={1: 24}, max_deprivation_hours={1: 72.0})
+        buyer = AgentState(spec=buyer_spec, inventory=np.array([0.0, 5.0]), consumed_in_period=np.zeros(2), deprivation_hours=np.array([10.0, 0.0]), bid_values=np.array([3.0, 2.0]), ask_values=np.array([1.5, 2.0]), urgency_rates=np.zeros(2), desire_levels=np.zeros(2))
+        seller = AgentState(spec=seller_spec, inventory=np.array([4.0, 0.0]), consumed_in_period=np.zeros(2), deprivation_hours=np.array([0.0, 10.0]), bid_values=np.array([1.5, 2.5]), ask_values=np.array([1.5, 2.0]), urgency_rates=np.zeros(2), desire_levels=np.zeros(2))
+
+        terms = negotiate_barter_trade(buyer, seller, items[0], items[1], 2.0, 12, 1.0, cfg, np.zeros(2))
+        self.assertIsNotNone(terms)
+        qk, qm, _, _ = terms
+        # Exhaustive brute-force check over all feasible integer pairs (tk <= 2, tm <= 4)
+        # satisfying 0.95 * tk * r_min <= tm <= 1.05 * tk * r_max
+        r_min = 1.5 / 2.5
+        r_max = 3.0 / 2.0
+        feasible = [
+            (tk, tm)
+            for tk in range(1, 3)
+            for tm in range(1, 5)
+            if math.ceil(tk * r_min * 0.95 - 1e-9) <= tm <= math.floor(tk * r_max * 1.05 + 1e-9)
+        ]
+        self.assertIn((int(qk), int(qm)), feasible)
+        self.assertEqual(int(qk), max(tk for tk, _ in feasible))
+
 
 if __name__ == "__main__":
     unittest.main()

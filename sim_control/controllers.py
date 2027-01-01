@@ -47,7 +47,7 @@ def build_ejor_scenario(
 
     is_central = architecture == "centralized_benchmark"
     is_reconv = architecture in ("decentralized_adaptive", "centralized_benchmark")
-    is_altruism = architecture in ("decentralized_adaptive", "undamped_feedback", "decentralized_feedback", "centralized_sparse", "centralized_benchmark")
+    is_altruism = True  # Harmonized mutual-aid baseline across all architectures
 
     p_val = 0.0 if (network_topology == "erdos_renyi" and network_param_p is None) else (0.25 if network_param_p is None else float(network_param_p))
 
@@ -106,34 +106,37 @@ def run_ejor_trial(
     )
     engine = SimulationEngine(cfg)
     tracker = ControlStepTracker(cfg.total_steps)
-    hooks: list[Any] = []
-    if disturbances:
-        hooks.append(DisturbanceSchedule(disturbances))
+    dist_sched = DisturbanceSchedule(disturbances) if disturbances else None
+    ctrl_hook: Any = None
     if architecture == "decentralized_feedback":
         kw = dict(controller_kwargs or {})
         kw.setdefault("target_degree", network_param_k)
-        hooks.append(DistributedFeedbackController(**kw))
+        ctrl_hook = DistributedFeedbackController(**kw)
     elif architecture == "centralized_sparse":
-        hooks.append(CentralizedSparseController())
+        ctrl_hook = CentralizedSparseController()
     elif architecture == "undamped_feedback":
-        hooks.append(
-            DistributedFeedbackController(
-                target_degree=network_param_k,
-                urgency_trigger=0.25,
-                self_urgency_max=0.15,
-                min_local_surplus=3.0,
-                max_target_stock=2.0,
-                cooldown_hours=12,
-                switch_prob=1.0,
-                anti_herding=False,
-            )
+        ctrl_hook = DistributedFeedbackController(
+            target_degree=network_param_k,
+            urgency_trigger=0.25,
+            self_urgency_max=0.15,
+            min_local_surplus=3.0,
+            max_target_stock=2.0,
+            cooldown_hours=12,
+            switch_prob=1.0,
+            anti_herding=False,
         )
 
     def _combined_hook(step: int, eng: Any) -> None:
-        for h in hooks:
-            h(step, eng)
+        if dist_sched is not None:
+            dist_sched(step, eng)
+        if ctrl_hook is not None:
+            ctrl_hook(step, eng)
+            if dist_sched is not None:
+                # Re-align SupplyShock multipliers with any same-step controller switches before production
+                dist_sched(step, eng)
 
-    history = engine.run(step_hook=_combined_hook if hooks else None, post_step_hook=tracker)
+    has_hooks = (dist_sched is not None) or (ctrl_hook is not None)
+    history = engine.run(step_hook=_combined_hook if has_hooks else None, post_step_hook=tracker)
     metrics = compute_resilience_metrics(history, tracker, shock_step=shock_step)
     metrics.update({
         "architecture": architecture,
